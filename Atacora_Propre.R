@@ -1,15 +1,14 @@
 # ---- ACTatacorascenario.R ----
+# Compare the ACT scenarios with the baseline using the same starting population and time grid.
 
 
-# Function to run the base model
+# Run each intervention scenario on the same time grid so the annual outputs can be compared.
 run_scenario15 <- function(params) {
+  # Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -50,27 +49,6 @@ run_scenario15 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -88,9 +66,6 @@ run_scenario15 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -101,7 +76,6 @@ run_scenario15 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -113,7 +87,6 @@ run_scenario15 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -124,8 +97,6 @@ run_scenario15 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -136,7 +107,6 @@ run_scenario15 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -147,7 +117,6 @@ run_scenario15 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -158,7 +127,6 @@ run_scenario15 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -168,7 +136,6 @@ run_scenario15 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -180,15 +147,11 @@ run_scenario15 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
+  # Solve the model from the initial state using the parameters for this run.
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -214,25 +177,17 @@ run_scenario15 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
 }
 
 
 
 
-# Function to run the base model
 run_scenario25 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -269,27 +224,6 @@ run_scenario25 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -307,9 +241,6 @@ run_scenario25 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -320,7 +251,6 @@ run_scenario25 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -332,7 +262,6 @@ run_scenario25 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -343,8 +272,6 @@ run_scenario25 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -355,7 +282,6 @@ run_scenario25 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -366,7 +292,6 @@ run_scenario25 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -377,7 +302,6 @@ run_scenario25 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -387,7 +311,6 @@ run_scenario25 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -400,15 +323,10 @@ run_scenario25 <- function(params) {
     })
   }
   
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -431,11 +349,6 @@ run_scenario25 <- function(params) {
     filter(variable %in% c("Inc2"))%>%filter(time >= 12410& time <= 15320) %>%
     group_by(variable) %>%
     return(df1)
-  # 
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
@@ -448,15 +361,11 @@ run_scenario25 <- function(params) {
 
 
 
-# Function to run the base model
 run_scenario35 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -499,27 +408,6 @@ run_scenario35 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -537,9 +425,6 @@ run_scenario35 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -550,7 +435,6 @@ run_scenario35 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -562,7 +446,6 @@ run_scenario35 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -573,8 +456,6 @@ run_scenario35 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -585,7 +466,6 @@ run_scenario35 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -596,7 +476,6 @@ run_scenario35 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -607,7 +486,6 @@ run_scenario35 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -617,7 +495,6 @@ run_scenario35 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -629,15 +506,10 @@ run_scenario35 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -662,24 +534,15 @@ run_scenario35 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
-  # 
 }
 
 
 
-# Function to run the base model
 run_scenario45 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -721,27 +584,6 @@ run_scenario45 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -759,9 +601,6 @@ run_scenario45 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -772,7 +611,6 @@ run_scenario45 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -784,7 +622,6 @@ run_scenario45 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -795,8 +632,6 @@ run_scenario45 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -807,7 +642,6 @@ run_scenario45 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -818,7 +652,6 @@ run_scenario45 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -829,7 +662,6 @@ run_scenario45 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -839,7 +671,6 @@ run_scenario45 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -851,15 +682,10 @@ run_scenario45 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -884,23 +710,16 @@ run_scenario45 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
 
 
-# Function to run the base model
+# Run the reference case used to measure changes under the intervention scenarios.
 run_baseline5 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -960,9 +779,6 @@ run_baseline5 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -973,7 +789,6 @@ run_baseline5 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -985,7 +800,6 @@ run_baseline5 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -996,8 +810,6 @@ run_baseline5 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -1008,7 +820,6 @@ run_baseline5 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -1019,7 +830,6 @@ run_baseline5 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -1030,7 +840,6 @@ run_baseline5 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -1040,7 +849,6 @@ run_baseline5 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -1052,15 +860,10 @@ run_baseline5 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -1086,10 +889,6 @@ run_baseline5 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
@@ -1097,7 +896,6 @@ run_baseline5 <- function(params) {
 
 
 
-# Combine results into a data frame for plotting
 results_df1 <- data.frame(
   Time = run_baseline5(parameters)$time,  # Assuming year is in the Inc2 results
   Baseline = run_baseline5 (parameters)$value,  # Adjust based on your output
@@ -1111,7 +909,6 @@ results_df1 <- data.frame(
   
 )
 
-# Create the plot for Inc1 values with custom colors
 ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   geom_line(aes(y = Baseline, color = "Baseline")) +
   geom_line(aes(y = Scenario_1, color = "Scenario 1: ITN+Treatment")) +
@@ -1138,7 +935,6 @@ theme_minimal()
 
 
 
-# Combine results into a data frame for plotting
 results_df1 <- data.frame(
   Time = run_baseline5(parameters)$time,  # Assuming year is in the Time results
   Baseline = run_baseline5(parameters)$value,
@@ -1146,7 +942,6 @@ results_df1 <- data.frame(
   Scenario_2 = run_scenario25(parameters)$value,
   Scenario_3 = run_scenario35(parameters)$value,
   Scenario_4 = run_scenario45(parameters)$value,
-  # Example uncertainty ranges (adjust based on your data)
   Baseline_Lower = run_baseline5(parameters)$value * 0.95,  # 5% lower
   Baseline_Upper = run_baseline5(parameters)$value * 1.05,  # 5% upper
   Scenario_1_Lower = run_scenario15(parameters)$value * 0.95,
@@ -1158,25 +953,20 @@ results_df1 <- data.frame(
   Scenario_4_Lower = run_scenario45(parameters)$value * 0.95,
   Scenario_4_Upper = run_scenario45(parameters)$value * 1.05
 )
-# Load ggplot2 library
 library(ggplot2)
-# Create the plot for Inc2 values with custom colors and shading
 ggplot(results_df1, aes(x = start_year + (Time / 365))) +
-  # Shaded regions (ribbons) without legend
   geom_ribbon(aes(ymin = Baseline_Lower, ymax = Baseline_Upper, fill = "Baseline"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_1_Lower, ymax = Scenario_1_Upper, fill = "Scenario 1: ITN+Treatment"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_2_Lower, ymax = Scenario_2_Upper, fill = "Scenario 4: ITN+IPTp"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_3_Lower, ymax = Scenario_3_Upper, fill = "Scenario 3: ITN+SMC"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_4_Lower, ymax = Scenario_4_Upper, fill = "Scenario 4: IRS"), alpha = 0.2, show.legend = FALSE) +
   
-  # Lines
   geom_line(aes(y = Baseline, color = "Baseline"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_1, color = "Scenario 1: ITN+Treatment"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_2, color = "Scenario 2: ITN+IPTp"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_3, color = "Scenario 3: ITN+SMC"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_4, color = "Scenario 4: IRS"), linewidth = 0.7) +
   
-  # Labels and legend
   labs(
     title = "Malaria Incidence: Baseline vs Scenarios in Atacora Region",
     x = "Time (years)",
@@ -1185,7 +975,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     fill = "Uncertainty"
   ) +
   
-  # Custom colors
   scale_color_manual(values = c(
     "Baseline" = "#1f77b4",           # Blue
     "Scenario 1: ITN+Treatment" = "#ff7f0e",  # Orange
@@ -1201,7 +990,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     "Scenario 4: IRS" = "purple"
   )) +
   
-  # Minimal theme with reduced legend size
   theme_minimal() +
   theme(
     plot.title = element_text(hjust = 0.5, size = 10, face = "bold"),
@@ -1216,23 +1004,22 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
 
 
 # ---- AtacoraInc1.R ----
-# Load necessary library
+# Track Inc1 from the cumulative CInc1 counter and compare the annual series with the observations.
 library(deSolve)
 library(readxl)
 library(tidyverse)
 library(readxl)
+# Read the Atacora net coverage input. The other intervention inputs are read where they are used.
 itn_atacora <- read_excel("itn-atacora.xlsx")
 tau_atacora <- read_excel("tau_atacora.xlsx")
 rho_atacora <- read_excel("rho_atacora.xlsx")
 itn1_atacora <- read_excel("itn1_atacora.xlsx")
 
-# Parameters of the model
+# Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
   mu_h=0.0000205,
   mu_b=0.0000947,
-  #mu_b=0.000947,
   rho=1/30,
-  #rho1=0.2,
   rho_0 = 1/30,
   rho_1 = 1/180,
   rho_2 = 1/(1*365),
@@ -1279,8 +1066,6 @@ parameters <- c(
   delta = 0.01,
   delta1=0.01,
   mu_m = 1/15,
-  #nu=1/(3.5),
-  #pseek=0.5,
   epsilon=1/20,
   epsilon1=1/10,
   tau_sev=1/10,
@@ -1300,7 +1085,7 @@ parameters <- c(
 
 
 
-# Initial state variables
+# Set the initial sizes of the human and mosquito compartments before solving the model.
 state <- c(
   S_under2 = 46573.07, E_under2 = 10000, A_under2 = 10000, C_under2 = 5000,Ct_under2=5000, Sev_under2=0, H_under2=0, T_under2 = 10000, R_under2 = 10000,P_smc2=0,
   S_25=46573.07, E_25=10000,  A_25=10000,  C_25=5000,Ct_25=5000,Sev_25=0, H_25=0,  T_25=10000,  R_25=10000, P_smc25=0,
@@ -1309,7 +1094,7 @@ state <- c(
   E_adult1 = 0, A_adult1 = 10000, C_adult1 = 50000, Ct_adult1=50000, Sev_adult1=0, H_adult1=0, T_adult1 = 0, R_adult1 = 0,P_iptp1=0,
   E_adult2 = 0, A_adult2 = 10000, C_adult2 = 100000, Ct_adult2=50000, Sev_adult2=0,H_adult2=0,T_adult2 = 0, R_adult2 = 0,P_iptp2=0,
   E_adult3 = 0, A_adult3 = 10000, R_adult3 = 0,P_iptp3=0,CInc1=0, CInc2=0, Incidence=0)
-# Define a function that applies SMC only during July to October
+# Turn seasonal malaria chemoprevention on only during the scheduled part of the year.
 smc_season <- function(times) {
   month <- (times %% 365) %/% 30.5 + 1 # Convert time to month (approx)
   if (month >= 7 & month <= 10) {
@@ -1318,12 +1103,11 @@ smc_season <- function(times) {
     return(0) # SMC is inactive
   }
 }
+# Read the indoor residual spraying coverage for Atacora.
 irs_atacora <- read_excel("irs_atacora.xlsx")
-# Model equations
+# Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
-    # Seasonal SMC modifier
-    #browser()
     tau_a=tau_atacora$Value3
     tau_t=tau_atacora$Time
     
@@ -1361,7 +1145,6 @@ model <- function(times, x, parms) {
       P_iptp0+P_iptp1+P_iptp2+P_iptp3
     
     Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-    #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
     seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
     
     lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -1377,7 +1160,6 @@ model <- function(times, x, parms) {
     dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
     dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
     dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-    # Children from two to five
     dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
     dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
     dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -1389,7 +1171,6 @@ model <- function(times, x, parms) {
     dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
     dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
     
-    # Children from five to ten
     dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
     dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
     dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -1400,8 +1181,6 @@ model <- function(times, x, parms) {
     dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
     dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
     
-    # Adults dynamics
-    # Adult.
     dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
     dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
     dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -1412,7 +1191,6 @@ model <- function(times, x, parms) {
     dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
     dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
     dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-    # Adult1
     dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
     dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
     dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -1423,7 +1201,6 @@ model <- function(times, x, parms) {
     dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
     dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
     
-    # Adult2
     dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
     dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
     dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -1434,7 +1211,6 @@ model <- function(times, x, parms) {
     dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
     dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
     
-    # Adult3
     dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
     dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
     dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -1444,7 +1220,6 @@ model <- function(times, x, parms) {
     dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
     dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
     
-    # Return the rates of change
     list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
            dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
            dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -1456,19 +1231,16 @@ model <- function(times, x, parms) {
     
   })
 }
-# Define the starting year
 start_year <- 1991
 
-# Time frame
+# Set the daily solver grid. The output is grouped by year later for comparison with the observations.
 times <- seq(1, 17145, by = 1)  
 
-# Solving the system of equations
+# Solve the model from the initial state using the parameters for this run.
 output <- ode(y = state, times = times, func = model, parms = parameters)
 
-# Convert output to data frame for easy handling
 output_df <- as.data.frame(output)
 
-# Convert time from days to years and add to the start year
 output_df <- output_df %>%
   mutate(year = start_year + (time / 365))
 
@@ -1496,7 +1268,6 @@ df1<-as_tibble(as.data.frame(output_df)) %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc1")) %>% 
   group_by(variable) %>% 
@@ -1508,7 +1279,6 @@ df1 %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc2")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -1517,7 +1287,6 @@ df1 %>%
   theme_minimal() +
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc22")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -1528,7 +1297,6 @@ df1 %>%
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
 
 
-#Population check
 df1 %>% 
   filter(variable %in% c("P")) %>% 
   ggplot()+
@@ -1538,11 +1306,9 @@ df1 %>%
   ylim(0, 120000000)
 
 
-# Agréger les données en années
 output_df_annual <- output_df %>%
   group_by(year = floor(start_year + (time / 365))) %>%
   summarize(across(-time, mean))
-# Tracer les données agrégées
 output_df_annual %>%
   pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
   ggplot(aes(x = year, y = value, color = variable)) +
@@ -1561,12 +1327,12 @@ df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>%
            E_adult3 + A_adult3 + R_adult3 +
            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
                                                                                                                   S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
+         # Take differences of the cumulative counters to get new events per time step. Start the series at zero.
          Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
          IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
   pivot_longer(names_to = "variable", cols = !1)
 
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate1")) %>% 
   group_by(variable) %>% 
@@ -1577,7 +1343,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence1",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Inc22")) %>% 
   group_by(variable) %>% 
@@ -1588,7 +1353,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence22",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate2")) %>% 
   group_by(variable) %>% 
@@ -1599,7 +1363,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence2", x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Prevalence")) %>% 
   group_by(variable) %>% 
@@ -1610,6 +1373,7 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria prevalence", x=("year"), y =("new infections"))
 
+# Read the observed prevalence series used in the comparison plots.
 prevalence_atacora<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
@@ -1617,6 +1381,7 @@ clinic1_2019_2022<-clinic1[10:13]
 observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
+# Read the observed case data from the Atacora worksheet.
 clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
 clinic_2010_2018 <- clinic[1:9]
@@ -1654,21 +1419,15 @@ df1_annual %>%
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data, and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -1677,20 +1436,15 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -1699,7 +1453,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -1715,17 +1468,14 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -1734,20 +1484,15 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged1_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -1756,7 +1501,6 @@ ggplot(merged1_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -1786,22 +1530,16 @@ ggplot(merged1_data, aes(x = year)) +
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Prevalence, and 'year' is present in both datasets.
-# Ensure observed4 contains 'year' and 'clinic1' (observed prevalence data).
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -1810,12 +1548,9 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged1_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged1_data %>% filter(year <= 2018), size = 1
@@ -1833,11 +1568,9 @@ ggplot(merged1_data, aes(x = year)) +
     data = merged1_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged1_data %>% filter(year <= 2018),
     aes(
@@ -1846,7 +1579,6 @@ ggplot(merged1_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged1_data %>% filter(year >= 2018),
     aes(
@@ -1856,7 +1588,6 @@ ggplot(merged1_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -1880,22 +1611,16 @@ ggplot(merged1_data, aes(x = year)) +
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Incidence (Inc22), and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed incidence data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -1904,12 +1629,9 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged_data %>% filter(year <= 2018), size = 1
@@ -1927,11 +1649,9 @@ ggplot(merged_data, aes(x = year)) +
     data = merged_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year <= 2018),
     aes(
@@ -1940,7 +1660,6 @@ ggplot(merged_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year >= 2018),
     aes(
@@ -1950,7 +1669,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -1989,15 +1707,12 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# Function to run the base model
+# Run each intervention scenario on the same time grid so the annual outputs can be compared.
 run_scenario15 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -2014,12 +1729,10 @@ run_scenario15 <- function(params) {
       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-      # Define target years in days (from 1991)
       day_2025 = 12410  # 2025 in days
       day_2026 = 12775  # 2026 in days
       day_2027 = 13140  # 2027 in days
       
-      # Adjust ITN coverage and treatment coverage (pseek) based on the year
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% in 2025
         pseek = 0.53 # 53% in 2025
@@ -2051,27 +1764,6 @@ run_scenario15 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -2089,9 +1781,6 @@ run_scenario15 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -2102,7 +1791,6 @@ run_scenario15 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -2114,7 +1802,6 @@ run_scenario15 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -2125,8 +1812,6 @@ run_scenario15 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -2137,7 +1822,6 @@ run_scenario15 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -2148,7 +1832,6 @@ run_scenario15 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -2159,7 +1842,6 @@ run_scenario15 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -2169,7 +1851,6 @@ run_scenario15 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -2181,15 +1862,10 @@ run_scenario15 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -2215,25 +1891,17 @@ run_scenario15 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
 }
 
 
 
 
-# Function to run the base model
 run_scenario25 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -2256,12 +1924,10 @@ run_scenario25 <- function(params) {
         prop_smc = 0
       }
       
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025 in days
       day_2026 = 12775  # 2026 in days
       day_2027 = 13140  # 2027 in days
       
-      # Adjust ITN coverage and IPTp coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% ITN in 2025
         prop_iptp = 0.65 # 65% IPTp in 2025
@@ -2282,27 +1948,6 @@ run_scenario25 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -2320,9 +1965,6 @@ run_scenario25 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -2333,7 +1975,6 @@ run_scenario25 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -2345,7 +1986,6 @@ run_scenario25 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -2356,8 +1996,6 @@ run_scenario25 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -2368,7 +2006,6 @@ run_scenario25 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -2379,7 +2016,6 @@ run_scenario25 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -2390,7 +2026,6 @@ run_scenario25 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -2400,7 +2035,6 @@ run_scenario25 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -2413,15 +2047,10 @@ run_scenario25 <- function(params) {
     })
   }
   
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -2444,11 +2073,6 @@ run_scenario25 <- function(params) {
     filter(variable %in% c("Inc1"))%>%filter(time >= 12045& time <= 17145) %>%
     group_by(variable) %>%
     return(df1)
-  # 
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
@@ -2461,15 +2085,11 @@ run_scenario25 <- function(params) {
 
 
 
-# Function to run the base model
 run_scenario35 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -2486,12 +2106,10 @@ run_scenario35 <- function(params) {
       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025
       day_2026 = 12775  # 2026
       day_2027 = 13140  # 2027
       
-      # Adjust ITN coverage and SMC coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% ITN in 2025
         prop_smc = 0.85 # 85% SMC in 2025
@@ -2505,14 +2123,12 @@ run_scenario35 <- function(params) {
         prop_smc = 0  # Default before 2025
       }
       
-      # Keep the IPTp logic unchanged
       if (times > 5840) {
         prop_iptp = prop_iptp
       } else {
         prop_iptp = 0
       }
       
-      # Apply ITN effectiveness from 2025 onwards
       if (times > day_2025) {
         itn_usage_2 = 0.9
         itn_eff = 0.95
@@ -2521,27 +2137,6 @@ run_scenario35 <- function(params) {
       
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -2559,9 +2154,6 @@ run_scenario35 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -2572,7 +2164,6 @@ run_scenario35 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -2584,7 +2175,6 @@ run_scenario35 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -2595,8 +2185,6 @@ run_scenario35 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -2607,7 +2195,6 @@ run_scenario35 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -2618,7 +2205,6 @@ run_scenario35 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -2629,7 +2215,6 @@ run_scenario35 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -2639,7 +2224,6 @@ run_scenario35 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -2651,15 +2235,10 @@ run_scenario35 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -2684,24 +2263,15 @@ run_scenario35 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
-  # 
 }
 
 
 
-# Function to run the base model
 run_scenario45 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -2719,13 +2289,10 @@ run_scenario45 <- function(params) {
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
       
-      # Define key time points (in days from 1991)
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025
       day_2026 = 12775  # 2026
       day_2027 = 13140  # 2027
       
-      # Adjust IRS coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         irs = 0.15  # 15% IRS in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -2736,7 +2303,6 @@ run_scenario45 <- function(params) {
         irs = 0  # Default before 2025
       }
       
-      # Keep the IPTp and SMC logic unchanged
       if (times > 5840) {
         prop_iptp = prop_iptp
       } else {
@@ -2749,7 +2315,6 @@ run_scenario45 <- function(params) {
         prop_smc = 0
       }
       
-      # Apply IRS effectiveness from 2025 onwards
       if (times > day_2025) {
         irs_eff = 0.95
       }else
@@ -2758,27 +2323,6 @@ run_scenario45 <- function(params) {
       
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -2796,9 +2340,6 @@ run_scenario45 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -2809,7 +2350,6 @@ run_scenario45 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -2821,7 +2361,6 @@ run_scenario45 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -2832,8 +2371,6 @@ run_scenario45 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -2844,7 +2381,6 @@ run_scenario45 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -2855,7 +2391,6 @@ run_scenario45 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -2866,7 +2401,6 @@ run_scenario45 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -2876,7 +2410,6 @@ run_scenario45 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -2888,15 +2421,10 @@ run_scenario45 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -2921,10 +2449,6 @@ run_scenario45 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
@@ -2935,15 +2459,11 @@ run_scenario45 <- function(params) {
 
 
 
-# Function to run the base model
 run_scenario55 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -2961,12 +2481,10 @@ run_scenario55 <- function(params) {
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
       
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025
       day_2026 = 12775  # 2026
       day_2027 = 13140  # 2027
       
-      # Adjust ITN coverage
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% ITN in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -2977,7 +2495,6 @@ run_scenario55 <- function(params) {
         itn = itn  # Keep baseline coverage before 2025
       }
       
-      # Adjust SMC coverage
       if (times >= day_2025 & times < day_2026) {
         prop_smc = 0.85  # 85% SMC in 2025
       } else if (times >= day_2026) {
@@ -2986,7 +2503,6 @@ run_scenario55 <- function(params) {
         prop_smc = 0  # No SMC before 2025
       }
       
-      # Adjust IPTp coverage
       if (times >= day_2025 & times < day_2026) {
         prop_iptp = 0.65  # 65% IPTp in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -2997,7 +2513,6 @@ run_scenario55 <- function(params) {
         prop_iptp = prop_iptp  # Maintain previous value before 2025
       }
       
-      # Adjust treatment seeking (pseek)
       if (times >= day_2025 & times < day_2026) {
         pseek = 0.53  # 53% treatment seeking in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -3008,7 +2523,6 @@ run_scenario55 <- function(params) {
         pseek = pseek  # Keep previous coverage before 2025
       }
       
-      # Adjust IRS coverage
       if (times >= day_2025 & times < day_2026) {
         irs = 0.15  # 15% IRS in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -3019,7 +2533,6 @@ run_scenario55 <- function(params) {
         irs = 0  # No IRS before 2025
       }
       
-      # IRS effectiveness from 2026 onward
       if (times > day_2025) {
         irs_eff = 0.95
         itn_usage_2=0.9
@@ -3027,27 +2540,6 @@ run_scenario55 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -3065,9 +2557,6 @@ run_scenario55 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -3078,7 +2567,6 @@ run_scenario55 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -3090,7 +2578,6 @@ run_scenario55 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -3101,8 +2588,6 @@ run_scenario55 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -3113,7 +2598,6 @@ run_scenario55 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -3124,7 +2608,6 @@ run_scenario55 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -3135,7 +2618,6 @@ run_scenario55 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -3145,7 +2627,6 @@ run_scenario55 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -3157,15 +2638,10 @@ run_scenario55 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -3190,24 +2666,17 @@ run_scenario55 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
 
 
 
-# Function to run the base model
+# Run the reference case used to measure changes under the intervention scenarios.
 run_baseline5 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -3267,9 +2736,6 @@ run_baseline5 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -3280,7 +2746,6 @@ run_baseline5 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -3292,7 +2757,6 @@ run_baseline5 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -3303,8 +2767,6 @@ run_baseline5 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -3315,7 +2777,6 @@ run_baseline5 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -3326,7 +2787,6 @@ run_baseline5 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -3337,7 +2797,6 @@ run_baseline5 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -3347,7 +2806,6 @@ run_baseline5 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -3359,15 +2817,10 @@ run_baseline5 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -3393,30 +2846,21 @@ run_baseline5 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
 
-# Combine results into a data frame for plotting
 results_df1 <- data.frame(
   Time = run_baseline5(parameters)$time,  # Assuming year is in the Time results
   Baseline = run_baseline5(parameters)$value,
   Scenario_1 = run_scenario15(parameters)$value,
-  #Scenario_2 = run_scenario25(parameters)$value,
   Scenario_3 = run_scenario35(parameters)$value,
   Scenario_4 = run_scenario45(parameters)$value,
   Scenario_5 = run_scenario55(parameters)$value,
-  # Example uncertainty ranges (adjust based on your data)
   Baseline_Lower = run_baseline5(parameters)$value * 0.90,  # 5% lower
   Baseline_Upper = run_baseline5(parameters)$value * 1.10,  # 5% upper
   Scenario_1_Lower = run_scenario15(parameters)$value * 0.90,
   Scenario_1_Upper = run_scenario15(parameters)$value * 1.10,
-  #Scenario_2_Lower = run_scenario25(parameters)$value * 0.90,
-  #Scenario_2_Upper = run_scenario25(parameters)$value * 1.10,
   Scenario_3_Lower = run_scenario35(parameters)$value * 0.90,
   Scenario_3_Upper = run_scenario35(parameters)$value * 1.10,
   Scenario_4_Lower = run_scenario45(parameters)$value * 0.90,
@@ -3425,26 +2869,20 @@ results_df1 <- data.frame(
   Scenario_5_Upper = run_scenario55(parameters)$value * 1.10
 )
 
-# Create the plot for Inc2 values with custom colors and shading
 ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
-  # Shaded regions (ribbons) without legend
   geom_ribbon(aes(ymin = Baseline_Lower, ymax = Baseline_Upper, fill = "Baseline"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_1_Lower, ymax = Scenario_1_Upper, fill = "Scenario 1: ITN+ACT"), alpha = 0.2, show.legend = FALSE) +
- # geom_ribbon(aes(ymin = Scenario_2_Lower, ymax = Scenario_2_Upper, fill = "Scenario 2: ITN+IPTp"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_3_Lower, ymax = Scenario_3_Upper, fill = "Scenario 3: ITN+SMC"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_4_Lower, ymax = Scenario_4_Upper, fill = "Scenario 4: IRS"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_5_Lower, ymax = Scenario_5_Upper, fill = "Scenario 5: ITN+ACT+SMC+IPTp+IRS"), alpha = 0.2, show.legend = FALSE) +
   
-  # Lines
   geom_line(aes(y = Baseline, color = "Baseline"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_1, color = "Scenario 1: ITN+ACT"), linewidth = 0.7) +
-  #geom_line(aes(y = Scenario_2, color = "Scenario 2: ITN+IPTp"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_3, color = "Scenario 3: ITN+SMC"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_4, color = "Scenario 4: IRS"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_5, color = "Scenario 5: ITN+ACT+SMC+IPTp+IRS"), linewidth = 0.7) +
   
-  # Labels and legend
   labs(
     title = "Malaria Incidence Rate among children under 5: Baseline vs Scenarios in Atacora Region",
     x = "Time (years)",
@@ -3453,11 +2891,9 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     fill = "Uncertainty"
   ) +
   
-  # Custom colors
   scale_color_manual(values = c(
     "Baseline" = "#1f77b4",           # Blue
     "Scenario 1: ITN+ACT" = "#ff7f0e",  # Orange
-    #"Scenario 2: ITN+IPTp" = "#2ca02c",       # Green
     "Scenario 3: ITN+SMC" = "#d62728",      # Red
     "Scenario 4: IRS" = "purple",             # Purple
     "Scenario 5: ITN+ACT+SMC+IPTp+IRS" = "#8c564b"   # Brown
@@ -3465,13 +2901,11 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   scale_fill_manual(values = c(
     "Baseline" = "#1f77b4",           
     "Scenario 1: ITN+ACT" = "#ff7f0e",
-    #"Scenario 2: ITN+IPTp" = "#2ca02c",
     "Scenario 3: ITN+SMC" = "#d62728",
     "Scenario 4: IRS" = "purple",
     "Scenario 5: ITN+ACT+SMC+IPTp+IRS" = "#8c564b"
   )) +
   
-  # Improve theme and legend
   theme_minimal() +
   theme(
     plot.title = element_text(hjust = 0.5, size = 14, face = "bold"),
@@ -3486,23 +2920,22 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
 
 
 # ---- AtacoraPrevalence.R ----
-# Load necessary library
+# Compare simulated and observed prevalence and keep the incidence series for the scenario analysis.
 library(deSolve)
 library(readxl)
 library(tidyverse)
 library(readxl)
+# Read the Atacora net coverage input. The other intervention inputs are read where they are used.
 itn_atacora <- read_excel("itn-atacora.xlsx")
 tau_atacora <- read_excel("tau_atacora.xlsx")
 rho_atacora <- read_excel("rho_atacora.xlsx")
 itn1_atacora <- read_excel("itn1_atacora.xlsx")
 
-# Parameters of the model
+# Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
   mu_h=0.0000205,
   mu_b=0.0000947,
-  #mu_b=0.000947,
   rho=1/30,
-  #rho1=0.2,
   rho_0 = 1/30,
   rho_1 = 1/180,
   rho_2 = 1/(1*365),
@@ -3549,8 +2982,6 @@ parameters <- c(
   delta = 0.01,
   delta1=0.01,
   mu_m = 1/15,
-  #nu=1/(3.5),
-  #pseek=0.5,
   epsilon=1/20,
   epsilon1=1/10,
   tau_sev=1/10,
@@ -3570,7 +3001,7 @@ parameters <- c(
 
 
 
-# Initial state variables
+# Set the initial sizes of the human and mosquito compartments before solving the model.
 state <- c(
   S_under2 = 46573.07, E_under2 = 10000, A_under2 = 10000, C_under2 = 5000,Ct_under2=5000, Sev_under2=0, H_under2=0, T_under2 = 10000, R_under2 = 10000,P_smc2=0,
   S_25=46573.07, E_25=10000,  A_25=10000,  C_25=5000,Ct_25=5000,Sev_25=0, H_25=0,  T_25=10000,  R_25=10000, P_smc25=0,
@@ -3579,7 +3010,7 @@ state <- c(
   E_adult1 = 0, A_adult1 = 10000, C_adult1 = 50000, Ct_adult1=50000, Sev_adult1=0, H_adult1=0, T_adult1 = 0, R_adult1 = 0,P_iptp1=0,
   E_adult2 = 0, A_adult2 = 10000, C_adult2 = 100000, Ct_adult2=50000, Sev_adult2=0,H_adult2=0,T_adult2 = 0, R_adult2 = 0,P_iptp2=0,
   E_adult3 = 0, A_adult3 = 10000, R_adult3 = 0,P_iptp3=0,CInc1=0, CInc2=0, Incidence=0)
-# Define a function that applies SMC only during July to October
+# Turn seasonal malaria chemoprevention on only during the scheduled part of the year.
 smc_season <- function(times) {
   month <- (times %% 365) %/% 30.5 + 1 # Convert time to month (approx)
   if (month >= 7 & month <= 10) {
@@ -3588,12 +3019,11 @@ smc_season <- function(times) {
     return(0) # SMC is inactive
   }
 }
+# Read the indoor residual spraying coverage for Atacora.
 irs_atacora <- read_excel("irs_atacora.xlsx")
-# Model equations
+# Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
-    # Seasonal SMC modifier
-    #browser()
     tau_a=tau_atacora$Value3
     tau_t=tau_atacora$Time
     
@@ -3631,7 +3061,6 @@ model <- function(times, x, parms) {
       P_iptp0+P_iptp1+P_iptp2+P_iptp3
     
     Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-    #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
     seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
     
     lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -3647,7 +3076,6 @@ model <- function(times, x, parms) {
     dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
     dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
     dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-    # Children from two to five
     dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
     dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
     dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -3659,7 +3087,6 @@ model <- function(times, x, parms) {
     dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
     dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
     
-    # Children from five to ten
     dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
     dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
     dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -3670,8 +3097,6 @@ model <- function(times, x, parms) {
     dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
     dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
     
-    # Adults dynamics
-    # Adult.
     dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
     dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
     dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -3682,7 +3107,6 @@ model <- function(times, x, parms) {
     dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
     dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
     dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-    # Adult1
     dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
     dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
     dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -3693,7 +3117,6 @@ model <- function(times, x, parms) {
     dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
     dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
     
-    # Adult2
     dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
     dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
     dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -3704,7 +3127,6 @@ model <- function(times, x, parms) {
     dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
     dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
     
-    # Adult3
     dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
     dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
     dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -3714,7 +3136,6 @@ model <- function(times, x, parms) {
     dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
     dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
     
-    # Return the rates of change
     list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
            dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
            dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -3726,19 +3147,16 @@ model <- function(times, x, parms) {
     
   })
 }
-# Define the starting year
 start_year <- 1991
 
-# Time frame
+# Set the daily solver grid. The output is grouped by year later for comparison with the observations.
 times <- seq(1, 17145, by = 1)  
 
-# Solving the system of equations
+# Solve the model from the initial state using the parameters for this run.
 output <- ode(y = state, times = times, func = model, parms = parameters)
 
-# Convert output to data frame for easy handling
 output_df <- as.data.frame(output)
 
-# Convert time from days to years and add to the start year
 output_df <- output_df %>%
   mutate(year = start_year + (time / 365))
 
@@ -3766,7 +3184,6 @@ df1<-as_tibble(as.data.frame(output_df)) %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc1")) %>% 
   group_by(variable) %>% 
@@ -3778,7 +3195,6 @@ df1 %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc2")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -3787,7 +3203,6 @@ df1 %>%
   theme_minimal() +
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc22")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -3798,7 +3213,6 @@ df1 %>%
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
 
 
-#Population check
 df1 %>% 
   filter(variable %in% c("P")) %>% 
   ggplot()+
@@ -3808,11 +3222,9 @@ df1 %>%
   ylim(0, 120000000)
 
 
-# Agréger les données en années
 output_df_annual <- output_df %>%
   group_by(year = floor(start_year + (time / 365))) %>%
   summarize(across(-time, mean))
-# Tracer les données agrégées
 output_df_annual %>%
   pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
   ggplot(aes(x = year, y = value, color = variable)) +
@@ -3831,12 +3243,12 @@ df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>%
            E_adult3 + A_adult3 + R_adult3 +
            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
                                                                                                                   S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
+         # Take differences of the cumulative counters to get new events per time step. Start the series at zero.
          Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
          IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
   pivot_longer(names_to = "variable", cols = !1)
 
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate1")) %>% 
   group_by(variable) %>% 
@@ -3847,7 +3259,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence1",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Inc22")) %>% 
   group_by(variable) %>% 
@@ -3858,7 +3269,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence22",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate2")) %>% 
   group_by(variable) %>% 
@@ -3869,7 +3279,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence2", x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Prevalence")) %>% 
   group_by(variable) %>% 
@@ -3880,6 +3289,7 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria prevalence", x=("year"), y =("new infections"))
 
+# Read the observed prevalence series used in the comparison plots.
 prevalence_atacora<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
@@ -3887,6 +3297,7 @@ clinic1_2019_2022<-clinic1[10:13]
 observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
+# Read the observed case data from the Atacora worksheet.
 clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
 clinic_2010_2018 <- clinic[1:9]
@@ -3924,21 +3335,15 @@ df1_annual %>%
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data, and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -3947,20 +3352,15 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -3969,7 +3369,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -3985,17 +3384,14 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -4004,20 +3400,15 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged1_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -4026,7 +3417,6 @@ ggplot(merged1_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -4056,22 +3446,16 @@ ggplot(merged1_data, aes(x = year)) +
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Prevalence, and 'year' is present in both datasets.
-# Ensure observed4 contains 'year' and 'clinic1' (observed prevalence data).
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -4080,12 +3464,9 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged1_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged1_data %>% filter(year <= 2018), size = 1
@@ -4103,11 +3484,9 @@ ggplot(merged1_data, aes(x = year)) +
     data = merged1_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged1_data %>% filter(year <= 2018),
     aes(
@@ -4116,7 +3495,6 @@ ggplot(merged1_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged1_data %>% filter(year >= 2018),
     aes(
@@ -4126,7 +3504,6 @@ ggplot(merged1_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -4150,22 +3527,16 @@ ggplot(merged1_data, aes(x = year)) +
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Incidence (Inc22), and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed incidence data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -4174,12 +3545,9 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged_data %>% filter(year <= 2018), size = 1
@@ -4197,11 +3565,9 @@ ggplot(merged_data, aes(x = year)) +
     data = merged_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year <= 2018),
     aes(
@@ -4210,7 +3576,6 @@ ggplot(merged_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year >= 2018),
     aes(
@@ -4220,7 +3585,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -4259,15 +3623,12 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# Function to run the base model
+# Run each intervention scenario on the same time grid so the annual outputs can be compared.
 run_scenario15 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -4284,12 +3645,10 @@ run_scenario15 <- function(params) {
       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-      # Define target years in days (from 1991)
       day_2025 = 12410  # 2025 in days
       day_2026 = 12775  # 2026 in days
       day_2027 = 13140  # 2027 in days
       
-      # Adjust ITN coverage and treatment coverage (pseek) based on the year
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% in 2025
         pseek = 0.53 # 53% in 2025
@@ -4321,27 +3680,6 @@ run_scenario15 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -4359,9 +3697,6 @@ run_scenario15 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -4372,7 +3707,6 @@ run_scenario15 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -4384,7 +3718,6 @@ run_scenario15 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -4395,8 +3728,6 @@ run_scenario15 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -4407,7 +3738,6 @@ run_scenario15 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -4418,7 +3748,6 @@ run_scenario15 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -4429,7 +3758,6 @@ run_scenario15 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -4439,7 +3767,6 @@ run_scenario15 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -4451,15 +3778,10 @@ run_scenario15 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -4485,25 +3807,17 @@ run_scenario15 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
 }
 
 
 
 
-# Function to run the base model
 run_scenario25 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -4526,12 +3840,10 @@ run_scenario25 <- function(params) {
         prop_smc = 0
       }
       
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025 in days
       day_2026 = 12775  # 2026 in days
       day_2027 = 13140  # 2027 in days
       
-      # Adjust ITN coverage and IPTp coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% ITN in 2025
         prop_iptp = 0.65 # 65% IPTp in 2025
@@ -4552,27 +3864,6 @@ run_scenario25 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -4590,9 +3881,6 @@ run_scenario25 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -4603,7 +3891,6 @@ run_scenario25 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -4615,7 +3902,6 @@ run_scenario25 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -4626,8 +3912,6 @@ run_scenario25 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -4638,7 +3922,6 @@ run_scenario25 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -4649,7 +3932,6 @@ run_scenario25 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -4660,7 +3942,6 @@ run_scenario25 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -4670,7 +3951,6 @@ run_scenario25 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -4683,15 +3963,10 @@ run_scenario25 <- function(params) {
     })
   }
   
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -4714,11 +3989,6 @@ run_scenario25 <- function(params) {
     filter(variable %in% c("Prevalence"))%>%filter(time >= 12045& time <= 17145) %>%
     group_by(variable) %>%
     return(df1)
-  # 
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
@@ -4731,15 +4001,11 @@ run_scenario25 <- function(params) {
 
 
 
-# Function to run the base model
 run_scenario35 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -4756,12 +4022,10 @@ run_scenario35 <- function(params) {
       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025
       day_2026 = 12775  # 2026
       day_2027 = 13140  # 2027
       
-      # Adjust ITN coverage and SMC coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% ITN in 2025
         prop_smc = 0.85 # 85% SMC in 2025
@@ -4775,14 +4039,12 @@ run_scenario35 <- function(params) {
         prop_smc = 0  # Default before 2025
       }
       
-      # Keep the IPTp logic unchanged
       if (times > 5840) {
         prop_iptp = prop_iptp
       } else {
         prop_iptp = 0
       }
       
-      # Apply ITN effectiveness from 2025 onwards
       if (times > day_2025) {
         itn_usage_2 = 0.9
         itn_eff = 0.95
@@ -4791,27 +4053,6 @@ run_scenario35 <- function(params) {
       
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -4829,9 +4070,6 @@ run_scenario35 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -4842,7 +4080,6 @@ run_scenario35 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -4854,7 +4091,6 @@ run_scenario35 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -4865,8 +4101,6 @@ run_scenario35 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -4877,7 +4111,6 @@ run_scenario35 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -4888,7 +4121,6 @@ run_scenario35 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -4899,7 +4131,6 @@ run_scenario35 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -4909,7 +4140,6 @@ run_scenario35 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -4921,15 +4151,10 @@ run_scenario35 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -4954,24 +4179,15 @@ run_scenario35 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
-  # 
 }
 
 
 
-# Function to run the base model
 run_scenario45 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -4989,13 +4205,10 @@ run_scenario45 <- function(params) {
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
       
-      # Define key time points (in days from 1991)
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025
       day_2026 = 12775  # 2026
       day_2027 = 13140  # 2027
       
-      # Adjust IRS coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         irs = 0.15  # 15% IRS in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -5006,7 +4219,6 @@ run_scenario45 <- function(params) {
         irs = 0  # Default before 2025
       }
       
-      # Keep the IPTp and SMC logic unchanged
       if (times > 5840) {
         prop_iptp = prop_iptp
       } else {
@@ -5019,7 +4231,6 @@ run_scenario45 <- function(params) {
         prop_smc = 0
       }
       
-      # Apply IRS effectiveness from 2025 onwards
       if (times > day_2025) {
         irs_eff = 0.95
       }else
@@ -5028,27 +4239,6 @@ run_scenario45 <- function(params) {
       
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -5066,9 +4256,6 @@ run_scenario45 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -5079,7 +4266,6 @@ run_scenario45 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -5091,7 +4277,6 @@ run_scenario45 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -5102,8 +4287,6 @@ run_scenario45 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -5114,7 +4297,6 @@ run_scenario45 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -5125,7 +4307,6 @@ run_scenario45 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -5136,7 +4317,6 @@ run_scenario45 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -5146,7 +4326,6 @@ run_scenario45 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -5158,15 +4337,10 @@ run_scenario45 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -5191,10 +4365,6 @@ run_scenario45 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
@@ -5205,15 +4375,11 @@ run_scenario45 <- function(params) {
 
 
 
-# Function to run the base model
 run_scenario55 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -5231,12 +4397,10 @@ run_scenario55 <- function(params) {
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
       
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025
       day_2026 = 12775  # 2026
       day_2027 = 13140  # 2027
       
-      # Adjust ITN coverage
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% ITN in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -5247,7 +4411,6 @@ run_scenario55 <- function(params) {
         itn = itn  # Keep baseline coverage before 2025
       }
       
-      # Adjust SMC coverage
       if (times >= day_2025 & times < day_2026) {
         prop_smc = 0.85  # 85% SMC in 2025
       } else if (times >= day_2026) {
@@ -5256,7 +4419,6 @@ run_scenario55 <- function(params) {
         prop_smc = 0  # No SMC before 2025
       }
       
-      # Adjust IPTp coverage
       if (times >= day_2025 & times < day_2026) {
         prop_iptp = 0.65  # 65% IPTp in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -5267,7 +4429,6 @@ run_scenario55 <- function(params) {
         prop_iptp = prop_iptp  # Maintain previous value before 2025
       }
       
-      # Adjust treatment seeking (pseek)
       if (times >= day_2025 & times < day_2026) {
         pseek = 0.53  # 53% treatment seeking in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -5278,7 +4439,6 @@ run_scenario55 <- function(params) {
         pseek = pseek  # Keep previous coverage before 2025
       }
       
-      # Adjust IRS coverage
       if (times >= day_2025 & times < day_2026) {
         irs = 0.15  # 15% IRS in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -5289,7 +4449,6 @@ run_scenario55 <- function(params) {
         irs = 0  # No IRS before 2025
       }
       
-      # IRS effectiveness from 2026 onward
       if (times > day_2025) {
         irs_eff = 0.95
         itn_usage_2=0.9
@@ -5297,27 +4456,6 @@ run_scenario55 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -5335,9 +4473,6 @@ run_scenario55 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -5348,7 +4483,6 @@ run_scenario55 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -5360,7 +4494,6 @@ run_scenario55 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -5371,8 +4504,6 @@ run_scenario55 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -5383,7 +4514,6 @@ run_scenario55 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -5394,7 +4524,6 @@ run_scenario55 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -5405,7 +4534,6 @@ run_scenario55 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -5415,7 +4543,6 @@ run_scenario55 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -5427,15 +4554,10 @@ run_scenario55 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -5460,24 +4582,17 @@ run_scenario55 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
 
 
 
-# Function to run the base model
+# Run the reference case used to measure changes under the intervention scenarios.
 run_baseline5 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -5537,9 +4652,6 @@ run_baseline5 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -5550,7 +4662,6 @@ run_baseline5 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -5562,7 +4673,6 @@ run_baseline5 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -5573,8 +4683,6 @@ run_baseline5 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -5585,7 +4693,6 @@ run_baseline5 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -5596,7 +4703,6 @@ run_baseline5 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -5607,7 +4713,6 @@ run_baseline5 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -5617,7 +4722,6 @@ run_baseline5 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -5629,15 +4733,10 @@ run_baseline5 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -5663,30 +4762,21 @@ run_baseline5 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
 
-# Combine results into a data frame for plotting
 results_df1 <- data.frame(
   Time = run_baseline5(parameters)$time,  # Assuming year is in the Time results
   Baseline = run_baseline5(parameters)$value,
   Scenario_1 = run_scenario15(parameters)$value,
-  #Scenario_2 = run_scenario25(parameters)$value,
   Scenario_3 = run_scenario35(parameters)$value,
   Scenario_4 = run_scenario45(parameters)$value,
   Scenario_5 = run_scenario55(parameters)$value,
-  # Example uncertainty ranges (adjust based on your data)
   Baseline_Lower = run_baseline5(parameters)$value * 0.90,  # 5% lower
   Baseline_Upper = run_baseline5(parameters)$value * 1.10,  # 5% upper
   Scenario_1_Lower = run_scenario15(parameters)$value * 0.90,
   Scenario_1_Upper = run_scenario15(parameters)$value * 1.10,
-  #Scenario_2_Lower = run_scenario25(parameters)$value * 0.90,
-  #Scenario_2_Upper = run_scenario25(parameters)$value * 1.10,
   Scenario_3_Lower = run_scenario35(parameters)$value * 0.90,
   Scenario_3_Upper = run_scenario35(parameters)$value * 1.10,
   Scenario_4_Lower = run_scenario45(parameters)$value * 0.90,
@@ -5695,26 +4785,20 @@ results_df1 <- data.frame(
   Scenario_5_Upper = run_scenario55(parameters)$value * 1.10
 )
 
-# Create the plot for Inc2 values with custom colors and shading
 ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
-  # Shaded regions (ribbons) without legend
   geom_ribbon(aes(ymin = Baseline_Lower, ymax = Baseline_Upper, fill = "Baseline"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_1_Lower, ymax = Scenario_1_Upper, fill = "Scenario 1: ITN+ACT"), alpha = 0.2, show.legend = FALSE) +
-  # geom_ribbon(aes(ymin = Scenario_2_Lower, ymax = Scenario_2_Upper, fill = "Scenario 2: ITN+IPTp"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_3_Lower, ymax = Scenario_3_Upper, fill = "Scenario 3: ITN+SMC"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_4_Lower, ymax = Scenario_4_Upper, fill = "Scenario 4: IRS"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_5_Lower, ymax = Scenario_5_Upper, fill = "Scenario 5: ITN+ACT+SMC+IPTp+IRS"), alpha = 0.2, show.legend = FALSE) +
   
-  # Lines
   geom_line(aes(y = Baseline, color = "Baseline"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_1, color = "Scenario 1: ITN+ACT"), linewidth = 0.7) +
-  #geom_line(aes(y = Scenario_2, color = "Scenario 2: ITN+IPTp"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_3, color = "Scenario 3: ITN+SMC"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_4, color = "Scenario 4: IRS"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_5, color = "Scenario 5: ITN+ACT+SMC+IPTp+IRS"), linewidth = 0.7) +
   
-  # Labels and legend
   labs(
     title = "Malaria Prevalence among children from 2 to 10: Baseline vs Scenarios in Atacora Region",
     x = "Time (years)",
@@ -5723,11 +4807,9 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     fill = "Uncertainty"
   ) +
   
-  # Custom colors
   scale_color_manual(values = c(
     "Baseline" = "#1f77b4",           # Blue
     "Scenario 1: ITN+ACT" = "#ff7f0e",  # Orange
-    #"Scenario 2: ITN+IPTp" = "#2ca02c",       # Green
     "Scenario 3: ITN+SMC" = "#d62728",      # Red
     "Scenario 4: IRS" = "purple",             # Purple
     "Scenario 5: ITN+ACT+SMC+IPTp+IRS" = "#8c564b"   # Brown
@@ -5735,13 +4817,11 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   scale_fill_manual(values = c(
     "Baseline" = "#1f77b4",           
     "Scenario 1: ITN+ACT" = "#ff7f0e",
-    #"Scenario 2: ITN+IPTp" = "#2ca02c",
     "Scenario 3: ITN+SMC" = "#d62728",
     "Scenario 4: IRS" = "purple",
     "Scenario 5: ITN+ACT+SMC+IPTp+IRS" = "#8c564b"
   )) +
   
-  # Improve theme and legend
   theme_minimal() +
   theme(
     plot.title = element_text(hjust = 0.5, size = 14, face = "bold"),
@@ -5756,23 +4836,22 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
 
 
 # ---- Atacora_fitting.R ----
-  # Load necessary library
+# Compare the model with the data over 2010-2018 and check the fit against the later 2019-2022 period.
   library(deSolve)
   library(readxl)
   library(tidyverse)
   library(readxl)
+  # Read the Atacora net coverage input. The other intervention inputs are read where they are used.
   itn_atacora <- read_excel("itn-atacora.xlsx")
   tau_atacora <- read_excel("tau_atacora.xlsx")
   rho_atacora <- read_excel("rho_atacora.xlsx")
   itn1_atacora <- read_excel("itn1_atacora.xlsx")
   
-  # Parameters of the model
+  # Set the parameter values for this run. The scenario functions below use their own parameter vectors.
   parameters <- c(
     mu_h=2.289863e-05,
     mu_b=0.0000947,
-    #mu_b=0.000947,
     rho=1/30,
-    #rho1=0.2,
     rho_0 = 1/30,
     rho_1 = 1/180,
     rho_2 = 1/(1*365),
@@ -5809,7 +4888,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     b = 0.5,  #transmission efficiency M->H
     c=0.5,    #transmission efficiency H->M
     gamma_m = 1/10,  #incubation rate: mosquito
-    #tau=0.24,
     m=3,  #mosquito-human ratio
     gamma = 1/5,       
     delta = 0.01,
@@ -5822,7 +4900,7 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Initial state variables
+  # Set the initial sizes of the human and mosquito compartments before solving the model.
   state <- c(
     S_under2 = 46573.07, E_under2 = 10000, A_under2 = 10000, C_under2 = 10000, T_under2 = 10000, R_under2 = 10000,P_smc2=0,
     S_25=46573.07, E_25=10000,  A_25=10000,  C_25=10000, T_25=10000,  R_25=10000, P_smc25=0,
@@ -5831,9 +4909,8 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     E_adult1 = 0, A_adult1 = 10000, C_adult1 = 100000, T_adult1 = 0, R_adult1 = 0,P_iptp1=0,
     E_adult2 = 0, A_adult2 = 10000, C_adult2 = 100000, T_adult2 = 0, R_adult2 = 0,P_iptp2=0,
     E_adult3 = 0, A_adult3 = 10000, R_adult3 = 10000,P_iptp3=0,CInc1=0, CInc2=0, Incidence=0)
-  # Define a function that applies SMC only during July to October
+  # Turn seasonal malaria chemoprevention on only during the scheduled part of the year.
   smc_season <- function(time) {
-    # Convert time to a yearly cycle (0 to 365)
     day_of_year <- time %% 365
     if (day_of_year >= 180 && day_of_year <= 300) {
       return(1)  # SMC is active during July to October
@@ -5841,12 +4918,11 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       return(0)  # No SMC outside July to October
     }
   }
+  # Read the indoor residual spraying coverage for Atacora.
   irs_atacora <- read_excel("irs_atacora.xlsx")
-  # Model equations
+  # Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -5891,9 +4967,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -5901,7 +4974,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -5910,7 +4982,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-       # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -5918,8 +4989,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -5927,7 +4996,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -5935,7 +5003,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -5943,7 +5010,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -5953,7 +5019,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -5965,19 +5030,16 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       
     })
   }
-  # Define the starting year
   start_year <- 1991
   
-  # Time frame
+  # Set the daily solver grid. The output is grouped by year later for comparison with the observations.
   times <- seq(1, 15320, by = 1)  
   
-  # Solving the system of equations
+  # Solve the model from the initial state using the parameters for this run.
   output <- ode(y = state, times = times, func = model, parms = parameters)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -6004,7 +5066,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     pivot_longer(names_to = "variable", cols = !1)
   
   
-  # Malaria Incidence
   df1 %>%
     filter(variable %in% c("Inc1")) %>% 
     group_by(variable) %>% 
@@ -6013,7 +5074,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     theme_minimal() +
     theme(legend.position = "none") +
     labs(title = "Malaria Incidence",, x=("year"), y =("new infections"))
-  # Malaria Incidence
   df1 %>%
     filter(variable %in% c("Inc2")) %>% filter(time >= 12410& time <= 15320) %>% 
     group_by(variable) %>% 
@@ -6022,7 +5082,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     theme_minimal() +
     theme(legend.position = "none") +
     labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
-  # Malaria Incidence
   df1 %>%
     filter(variable %in% c("Inc22")) %>% filter(time >= 12410& time <= 15320) %>% 
     group_by(variable) %>% 
@@ -6033,7 +5092,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
   
   
-  #Population check
   df1 %>% 
     filter(variable %in% c("P")) %>% 
     ggplot()+
@@ -6043,11 +5101,9 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     ylim(0, 120000000)
   
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
-  # Tracer les données agrégées
   output_df_annual %>%
     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
     ggplot(aes(x = year, y = value, color = variable)) +
@@ -6066,12 +5122,12 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
              E_adult3 + A_adult3 + R_adult3 +
              P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510)/(S_25+ E_25+  A_25+  C_25+ T_25+  R_25+ P_smc25+
                                                                                      S_510+ E_510+ A_510+ C_510 + T_510+ R_510),
+           # Take differences of the cumulative counters to get new events per time step. Start the series at zero.
            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
            IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
     pivot_longer(names_to = "variable", cols = !1)
   
   
-  # Malaria Incidence
   df1_annual %>%
     filter(variable %in% c("IncidenceRate1")) %>% 
     group_by(variable) %>% 
@@ -6082,7 +5138,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     theme(legend.position = "none") +
     labs(title = "Malaria Incidence",, x=("year"), y =("new infections"))
   
-  # Malaria Incidence
   df1_annual %>%
     filter(variable %in% c("Inc22")) %>% 
     group_by(variable) %>% 
@@ -6093,7 +5148,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     theme(legend.position = "none") +
     labs(title = "Malaria Incidence",, x=("year"), y =("new infections"))
   
-  # Malaria Incidence
   df1_annual %>%
     filter(variable %in% c("IncidenceRate2")) %>% 
     group_by(variable) %>% 
@@ -6104,7 +5158,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     theme(legend.position = "none") +
     labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
   
-  # Malaria Incidence
   df1_annual %>%
     filter(variable %in% c("Prevalence")) %>% 
     group_by(variable) %>% 
@@ -6115,6 +5168,7 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     theme(legend.position = "none") +
     labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
   
+  # Read the observed prevalence series used in the comparison plots.
   prevalence_atacora<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
   clinic1<-as.numeric(prevalence_atacora$Value)
   clinic1_2010_2018 <- clinic1[1:9]
@@ -6122,6 +5176,7 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
   observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
   
+  # Read the observed case data from the Atacora worksheet.
   clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
   clinic<-as.numeric(clinical_data_atacora$Value)
   clinic_2010_2018 <- clinic[1:9]
@@ -6133,27 +5188,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   observed5<-data.frame(year = 2010:2022, incidence = clinic)
   
   observed<-data.frame(year = 2010:2018, incidence = clinic_2010_2018)
-  # df1_annual %>%
-  #   filter(variable %in% c("Inc22")) %>%filter(year >= 2010 & year <= 2018) %>% 
-  #   ggplot(mapping = aes(x = year, y = value, colour = variable)) +
-  #   geom_line() +
-  #   geom_point() +
-  #   geom_point(data = observed, aes(x = year, y = clinic_2010_2018, colour = "Observed")) +
-  #   geom_line(data = observed, aes(x = year, y = clinic_2010_2018, colour = "Observed")) +
-  #   labs(title = "Malaria Incidence in Atacora region", x = "Year", y =("new infections"), colour = "Legend") +
-  #   theme_minimal()
-  # 
-  # 
-  # df1_annual %>%
-  #   filter(variable %in% c("Prevalence")) %>%filter(year >= 2010 & year <= 2018) %>% 
-  #   ggplot(mapping = aes(x = year, y = value, colour = variable)) +
-  #   geom_line() +
-  #   geom_point() +
-  #   geom_point(data = observed1, aes(x = year, y = clinic1_2010_2018, colour = "Observed")) +
-  #   geom_line(data = observed1, aes(x = year, y = clinic1_2010_2018, colour = "Observed")) +
-  #   labs(title = "Malaria Prevalence in Atacora region", x = "Year", y =("new infections"), colour = "Legend") +
-  #   theme_minimal()
-  # 
   
   df1_annual %>%
     filter(variable %in% c("Inc22")) %>%filter(year >= 2010& year <= 2022) %>% 
@@ -6182,21 +5216,15 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   rmse <- sqrt(mean((observed$incidence - Inc22_data$value)^2))
   rmse1 <- sqrt(mean((observed1$prevalence - pre_data$value)^2))
   
-  # Step 1: Ensure your data is ready
-  # Assuming 'value' in df1_annual holds simulated data, and 'year' is present in both datasets.
-  # Ensure observed5 contains 'year' and 'clinic' (observed data).
   
-  # Step 2: Filter for relevant years and variables
   filtered_data <- df1_annual %>%
     filter(variable %in% c("Inc22")) %>%filter(year >= 2010 & year <= 2022)
   
-  # Step 3: Merge datasets to calculate residuals
   merged_data <- filtered_data %>%
     select(year, simulated_value = value) %>% # Adjust column name for simulated data
     inner_join(observed5, by = "year") %>% # Join with observed data
     mutate(residual = clinic - simulated_value) # Calculate residuals
   
-  # Step 4: Calculate confidence intervals
   stats <- merged_data %>%
     summarise(
       mean_residual = mean(residual),
@@ -6205,20 +5233,15 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       upper_ci = mean_residual + 1.96 * sd_residual
     )
   
-  # Print confidence interval stats
   print(stats)
   
-  # Step 5: Plot with residuals and confidence intervals
   ggplot(merged_data, aes(x = year)) +
-    # Simulated data (red)
     geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
     geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-    # Observed data (blue)
     geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
     geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-    # Confidence interval ribbon for simulated data
     geom_ribbon(
       aes(
         ymin = simulated_value + stats$lower_ci,
@@ -6227,7 +5250,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       alpha = 0.2, fill = "#1f77b4"
     ) +
   
-    # Customizing the colors in the legend
     scale_colour_manual(
       values = c("Simulated" = "red", "Observed" = "#1f77b4")
     ) +
@@ -6246,35 +5268,26 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Ensure libraries are loaded
   library(dplyr)
   library(ggplot2)
   
-  # Step 1: Check and filter data for the two periods
-  # Filter for 2010-2018 period
+  # Split the comparison by period so the fit and the later years can be plotted separately.
   data_2010_2018 <- merged_data %>%
     filter(year >= 2010 & year <= 2018)
   
-  # Filter for 2019-2022 period
   data_2019_2022 <- merged_data %>%
     filter(year >= 2019 & year <= 2022)
   
-  # Step 2: Verify that merged_data has valid rows for both observed and simulated data
-  # If lengths don't match, it's crucial to check why. Here's how to check:
   summary(data_2010_2018) # Ensure simulated and observed values are present for all years
   summary(data_2019_2022)
   
-  # Step 3: Plot for 2010-2018
   plot_2010_2018 <- ggplot(data_2010_2018, aes(x = year)) +
-    # Simulated data (red)
     geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
     geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-    # Observed data (blue)
     geom_point(aes(y = clinic_2010_2018, colour = "Observed"), size = 2) +
     geom_line(aes(y = clinic_2010_2018, colour = "Observed"), size = 1) +
   
-    # Confidence interval ribbon for simulated data
     geom_ribbon(
       aes(
         ymin = simulated_value + stats$lower_ci,
@@ -6291,17 +5304,13 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     ) +
     theme_minimal()
   
-  # Step 4: Plot for 2019-2022
   plot_2019_2022 <- ggplot(data_2019_2022, aes(x = year)) +
-    # Simulated data (red)
     geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
     geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-    # Observed data (blue)
     geom_point(aes(y = clinic_2019_2022, colour = "Observed"), size = 2) +
     geom_line(aes(y = clinic_2019_2022, colour = "Observed"), size = 1) +
   
-    # Confidence interval ribbon for simulated data
     geom_ribbon(
       aes(
         ymin = simulated_value + stats$lower_ci,
@@ -6318,23 +5327,19 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     ) +
     theme_minimal()
   
-  # Step 5: Display the plots
   plot_2010_2018
   plot_2019_2022
   
   
   
-  # Step 2: Filter for relevant years and variables
   filtered1_data <- df1_annual %>%
     filter(variable %in% c("Prevalence")) %>%filter(year >= 2010 & year <= 2022)
   
-  # Step 3: Merge datasets to calculate residuals
   merged1_data <- filtered1_data %>%
     select(year, simulated_value = value) %>% # Adjust column name for simulated data
     inner_join(observed4, by = "year") %>% # Join with observed data
     mutate(residual = clinic1 - simulated_value) # Calculate residuals
   
-  # Step 4: Calculate confidence intervals
   stats <- merged1_data %>%
     summarise(
       mean_residual = mean(residual),
@@ -6343,20 +5348,15 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       upper_ci = mean_residual + 1.96 * sd_residual
     )
   
-  # Print confidence interval stats
   print(stats)
   
-  # Step 5: Plot with residuals and confidence intervals
   ggplot(merged1_data, aes(x = year)) +
-    # Simulated data (red)
     geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
     geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-    # Observed data (blue)
     geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
     geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-    # Confidence interval ribbon for simulated data
     geom_ribbon(
       aes(
         ymin = simulated_value + stats$lower_ci,
@@ -6365,7 +5365,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       alpha = 0.2, fill = "#1f77b4"
     ) +
   
-    # Customizing the colors in the legend
     scale_colour_manual(
       values = c("Simulated" = "red", "Observed" = "#1f77b4")
     ) +
@@ -6378,35 +5377,25 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     theme_minimal()
   
   
-  # Ensure libraries are loaded
   library(dplyr)
   library(ggplot2)
   
-  # Step 1: Check and filter data for the two periods
-  # Filter for 2010-2018 period
   data1_2010_2018 <- merged1_data %>%
     filter(year >= 2010 & year <= 2018)
   
-  # Filter for 2019-2022 period
   data1_2019_2022 <- merged1_data %>%
     filter(year >= 2019 & year <= 2022)
   
-  # Step 2: Verify that merged_data has valid rows for both observed and simulated data
-  # If lengths don't match, it's crucial to check why. Here's how to check:
   summary(data1_2010_2018) # Ensure simulated and observed values are present for all years
   summary(data1_2019_2022)
   
-  # Step 3: Plot for 2010-2018
   plot1_2010_2018 <- ggplot(data1_2010_2018, aes(x = year)) +
-    # Simulated data (red)
     geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
     geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-    # Observed data (blue)
     geom_point(aes(y = clinic1_2010_2018, colour = "Observed"), size = 2) +
     geom_line(aes(y = clinic1_2010_2018, colour = "Observed"), size = 1) +
   
-    # Confidence interval ribbon for simulated data
     geom_ribbon(
       aes(
         ymin = simulated_value + stats$lower_ci,
@@ -6423,17 +5412,13 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     ) +
     theme_minimal()
   
-  # Step 4: Plot for 2019-2022
   plot1_2019_2022 <- ggplot(data1_2019_2022, aes(x = year)) +
-    # Simulated data (red)
     geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
     geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-    # Observed data (blue)
     geom_point(aes(y = clinic1_2019_2022, colour = "Observed"), size = 2) +
     geom_line(aes(y = clinic1_2019_2022, colour = "Observed"), size = 1) +
   
-    # Confidence interval ribbon for simulated data
     geom_ribbon(
       aes(
         ymin = simulated_value + stats$lower_ci,
@@ -6450,7 +5435,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     ) +
     theme_minimal()
   
-  # Step 5: Display the plots
   plot1_2010_2018
   plot1_2019_2022
   
@@ -6462,18 +5446,13 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Function to run the base model
+  # Run each intervention scenario on the same time grid so the annual outputs can be compared.
   run_scenario1 <- function(params) {
-    # Insert your model calculations here
-    # Model equations
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
         
-        # Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -6527,9 +5506,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -6537,7 +5513,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -6546,7 +5521,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -6554,8 +5528,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -6563,7 +5535,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -6571,7 +5542,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -6579,7 +5549,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -6589,7 +5558,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -6601,15 +5569,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -6636,17 +5599,13 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     
   }
   
-  # Function to run the base model
   run_scenario2 <- function(params) {
     
         model <- function(times, x, parms) {
           with(as.list(c(x, parms)), {
-            # Seasonal SMC modifier
             seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
             
             
-            # Seasonal SMC modifier
-            #browser()
             tau_a=tau_atacora$Value2
             tau_t=tau_atacora$Time
             
@@ -6704,9 +5663,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
             lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
             
-            #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-            #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-            # Children under two dynamics
             dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
             dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
             dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -6714,7 +5670,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
             dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
             dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-            # Children from two to five
             dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
             dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
             dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -6723,7 +5678,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
             dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
             
-            # Children from five to ten
             dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
             dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
             dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -6731,8 +5685,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
             dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
             
-            # Adults dynamics
-            # Adult.
             dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
             dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
             dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -6740,7 +5692,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
             dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
             dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-            # Adult1
             dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
             dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
             dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -6748,7 +5699,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
             dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
             
-            # Adult2
             dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
             dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
             dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -6756,7 +5706,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
             dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
             
-            # Adult3
             dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
             dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
             dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -6766,7 +5715,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
             dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
             
-            # Return the rates of change
             list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                    dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                    dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -6778,15 +5726,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             
           })
         }
-        # For example, use parameters in your differential equations
-        # Return the results (e.g., infection prevalence over time)
-        # Solving the system of equations
         output <- ode(y = state, times = times, func = model, parms = params)
         
-        # Convert output to data frame for easy handling
         output_df <- as.data.frame(output)
         
-        # Convert time from days to years and add to the start year
         output_df <- output_df %>%
           mutate(year = start_year + (time / 365))
         
@@ -6813,16 +5756,12 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       }
   
-  # Function to run the base model
   run_scenario3 <- function(params) {
         model <- function(times, x, parms) {
           with(as.list(c(x, parms)), {
-            # Seasonal SMC modifier
             seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
             
             
-            #Seasonal SMC modifier
-            #browser()
             tau_a=tau_atacora$Value2
             tau_t=tau_atacora$Time
             
@@ -6869,9 +5808,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
             lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
             
-            #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-            #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-            # Children under two dynamics
             dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
             dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
             dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -6879,7 +5815,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
             dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
             dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-            # Children from two to five
             dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
             dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
             dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -6888,7 +5823,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
             dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
             
-            # Children from five to ten
             dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
             dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
             dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -6896,8 +5830,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
             dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
             
-            # Adults dynamics
-            # Adult.
             dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
             dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
             dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -6905,7 +5837,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
             dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
             dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-            # Adult1
             dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
             dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
             dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -6913,7 +5844,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
             dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
             
-            # Adult2
             dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
             dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
             dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -6921,7 +5851,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
             dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
             
-            # Adult3
             dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
             dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
             dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -6931,7 +5860,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
             dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
             
-            # Return the rates of change
             list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                    dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                    dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -6943,15 +5871,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
             
           })
         }
-        # For example, use parameters in your differential equations
-        # Return the results (e.g., infection prevalence over time)
-        # Solving the system of equations
         output <- ode(y = state, times = times, func = model, parms = params)
         
-        # Convert output to data frame for easy handling
         output_df <- as.data.frame(output)
         
-        # Convert time from days to years and add to the start year
         output_df <- output_df %>%
           mutate(year = start_year + (time / 365))
         
@@ -6977,15 +5900,12 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
           return(df1)
         
       }
-  # Function to run the base model
+  # Run the reference case used to measure changes under the intervention scenarios.
   run_baseline <- function(params) {
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
        
-        #Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -7029,9 +5949,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -7039,7 +5956,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -7048,7 +5964,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -7056,8 +5971,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -7065,7 +5978,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -7073,7 +5985,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -7081,7 +5992,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -7091,7 +6001,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -7103,15 +6012,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -7146,7 +6050,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Combine results into a data frame for plotting
   results_df <- data.frame(
     Time = run_baseline(parameters)$time,  # Assuming year is in the Inc2 results
     Baseline = run_baseline(parameters)$value,  # Adjust based on your output
@@ -7158,7 +6061,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Create the plot for Inc2 values with custom colors
   ggplot(results_df, aes(x = start_year + (Time / 365))) +
     geom_line(aes(y = Baseline, color = "Baseline")) +
     geom_line(aes(y = Scenario_1, color = "Scenario 1: Increased ITN")) +
@@ -7181,18 +6083,12 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Function to run the base model
   run_scenario15 <- function(params) {
-    # Insert your model calculations here
-    # Model equations
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
         
-        # Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -7246,9 +6142,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -7256,7 +6149,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -7265,7 +6157,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -7273,8 +6164,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -7282,7 +6171,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -7290,7 +6178,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -7298,7 +6185,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -7308,7 +6194,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -7320,15 +6205,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -7355,17 +6235,13 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     
   }
   
-  # Function to run the base model
   run_scenario25 <- function(params) {
     
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
         
-        # Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -7423,9 +6299,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -7433,7 +6306,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -7442,7 +6314,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -7450,8 +6321,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -7459,7 +6328,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -7467,7 +6335,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -7475,7 +6342,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -7485,7 +6351,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -7497,15 +6362,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -7532,16 +6392,12 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     
   }
   
-  # Function to run the base model
   run_scenario35 <- function(params) {
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
         
-        #Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -7589,9 +6445,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -7599,7 +6452,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -7608,7 +6460,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -7616,8 +6467,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -7625,7 +6474,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -7633,7 +6481,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -7641,7 +6488,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -7651,7 +6497,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -7663,15 +6508,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -7697,15 +6537,11 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       return(df1)
     
   }
-  # Function to run the base model
   run_baseline5 <- function(params) {
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
-        #Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -7749,9 +6585,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -7759,7 +6592,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -7768,7 +6600,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -7776,8 +6607,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -7785,7 +6614,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -7793,7 +6621,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -7801,7 +6628,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -7811,7 +6637,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -7823,15 +6648,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -7861,7 +6681,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Combine results into a data frame for plotting
   results_df1 <- data.frame(
     Time = run_baseline5(parameters)$time,  # Assuming year is in the Inc2 results
     Baseline = run_baseline5 (parameters)$value,  # Adjust based on your output
@@ -7870,7 +6689,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     Scenario_3 = run_scenario35 (parameters)$value   # Adjust based on your output
   )
   
-  # Create the plot for Inc1 values with custom colors
   ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     geom_line(aes(y = Baseline, color = "Baseline")) +
     geom_line(aes(y = Scenario_1, color = "Scenario 1: Increased ITN")) +
@@ -7893,18 +6711,12 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Function to run the base model
   run_scenario15 <- function(params) {
-    # Insert your model calculations here
-    # Model equations
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
         
-        # Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -7958,9 +6770,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -7968,7 +6777,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -7977,7 +6785,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -7985,8 +6792,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -7994,7 +6799,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -8002,7 +6806,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -8010,7 +6813,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -8020,7 +6822,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -8032,15 +6833,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -8067,17 +6863,13 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     
   }
   
-  # Function to run the base model
   run_scenario25 <- function(params) {
     
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
         
-        # Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -8135,9 +6927,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -8145,7 +6934,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -8154,7 +6942,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -8162,8 +6949,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -8171,7 +6956,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -8179,7 +6963,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -8187,7 +6970,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -8197,7 +6979,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -8209,15 +6990,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -8244,16 +7020,12 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     
   }
   
-  # Function to run the base model
   run_scenario35 <- function(params) {
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
         
-        #Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -8301,9 +7073,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -8311,7 +7080,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -8320,7 +7088,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -8328,8 +7095,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -8337,7 +7102,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -8345,7 +7109,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -8353,7 +7116,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -8363,7 +7125,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -8375,15 +7136,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -8409,15 +7165,11 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       return(df1)
     
   }
-  # Function to run the base model
   run_baseline5 <- function(params) {
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
-        #Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -8461,9 +7213,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -8471,7 +7220,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -8480,7 +7228,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -8488,8 +7235,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -8497,7 +7242,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -8505,7 +7249,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -8513,7 +7256,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -8523,7 +7265,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -8535,15 +7276,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -8573,7 +7309,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Combine results into a data frame for plotting
   results_df1 <- data.frame(
     Time = run_baseline5(parameters)$time,  # Assuming year is in the Inc2 results
     Baseline = run_baseline5 (parameters)$value,  # Adjust based on your output
@@ -8582,7 +7317,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     Scenario_3 = run_scenario35 (parameters)$value   # Adjust based on your output
   )
   
-  # Create the plot for Inc1 values with custom colors
   ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     geom_line(aes(y = Baseline, color = "Baseline")) +
     geom_line(aes(y = Scenario_1, color = "Scenario 1: Increased ITN")) +
@@ -8605,18 +7339,12 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Function to run the base model
   run_scenario15 <- function(params) {
-    # Insert your model calculations here
-    # Model equations
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
         
-        # Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -8670,9 +7398,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -8680,7 +7405,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -8689,7 +7413,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -8697,8 +7420,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -8706,7 +7427,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -8714,7 +7434,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -8722,7 +7441,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -8732,7 +7450,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -8744,15 +7461,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -8779,17 +7491,13 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     
   }
   
-  # Function to run the base model
   run_scenario25 <- function(params) {
     
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
         
-        # Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -8847,9 +7555,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -8857,7 +7562,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -8866,7 +7570,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -8874,8 +7577,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -8883,7 +7584,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -8891,7 +7591,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -8899,7 +7598,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -8909,7 +7607,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -8921,15 +7618,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -8956,16 +7648,12 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     
   }
   
-  # Function to run the base model
   run_scenario35 <- function(params) {
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
         
-        #Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -9013,9 +7701,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -9023,7 +7708,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -9032,7 +7716,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -9040,8 +7723,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -9049,7 +7730,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -9057,7 +7737,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -9065,7 +7744,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -9075,7 +7753,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -9087,15 +7764,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -9121,15 +7793,11 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
       return(df1)
     
   }
-  # Function to run the base model
   run_baseline5 <- function(params) {
     model <- function(times, x, parms) {
       with(as.list(c(x, parms)), {
-        # Seasonal SMC modifier
         seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
         
-        #Seasonal SMC modifier
-        #browser()
         tau_a=tau_atacora$Value2
         tau_t=tau_atacora$Time
         
@@ -9173,9 +7841,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
         
-        #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-        # Children under two dynamics
         dS_under2 = mu_b*P-lambda_1 * S_under2 - r_smc * seasonal_smc * S_under2+gamma_smc*P_smc2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
         dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
         dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*C_under2-alpha2*A_under2-mu_h*A_under2
@@ -9183,7 +7848,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_under2 = tau * C_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
         dR_under2 = delta * A_under2+r*T_under2-rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
         dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-        # Children from two to five
         dS_25 = -lambda_1 * S_25 - r_smc * seasonal_smc * S_25+gamma_smc*P_smc25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
         dE_25 = lambda_1 * S_25 - omega * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
         dA_25 = omega * p_a * E_25 - delta1 * A_25+gamma*C_25-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -9192,7 +7856,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_25 = delta1 * A_25+r*T_25-rho1*R_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
         dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
         
-        # Children from five to ten
         dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
         dE_510 = lambda_1 * S_510 - omega * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
         dA_510 = omega * p_a * E_510 - delta1 * A_510+gamma*C_510-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -9200,8 +7863,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_510 = tau * C_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
         dR_510 = delta1 * A_510+r*T_510-rho1*R_510-alpha1*R_510-mu_h*R_510+alpha2*R_510
         
-        # Adults dynamics
-        # Adult.
         dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
         dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
         dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -9209,7 +7870,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_510
         dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
         dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-        # Adult1
         dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
         dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
         dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -9217,7 +7877,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
         dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
         
-        # Adult2
         dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
         dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
         dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -9225,7 +7884,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
         dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
         
-        # Adult3
         dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
         dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
         dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -9235,7 +7893,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)+lambda_1*(S_under2+S_25+S_510)
         dIncidence<-tau * (C_under2+C_25+C_510+C_adult+C_adult1+C_adult2)
         
-        # Return the rates of change
         list(c(dS_under2, dE_under2, dA_under2, dC_under2, dT_under2, dR_under2,dP_smc2,
                dS_25, dE_25,  dA_25,  dC_25, dT_25,  dR_25, dP_smc25,
                dS_510, dE_510, dA_510, dC_510 , dT_510, dR_510,
@@ -9247,15 +7904,10 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
         
       })
     }
-    # For example, use parameters in your differential equations
-    # Return the results (e.g., infection prevalence over time)
-    # Solving the system of equations
     output <- ode(y = state, times = times, func = model, parms = params)
     
-    # Convert output to data frame for easy handling
     output_df <- as.data.frame(output)
     
-    # Convert time from days to years and add to the start year
     output_df <- output_df %>%
       mutate(year = start_year + (time / 365))
     
@@ -9285,7 +7937,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
   
   
-  # Combine results into a data frame for plotting
   results_df1 <- data.frame(
     Time = run_baseline5(parameters)$time,  # Assuming year is in the Inc2 results
     Baseline = run_baseline5 (parameters)$value,  # Adjust based on your output
@@ -9294,7 +7945,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     Scenario_3 = run_scenario35 (parameters)$value   # Adjust based on your output
   )
   
-  # Create the plot for Inc1 values with custom colors
   ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     geom_line(aes(y = Baseline, color = "Baseline")) +
     geom_line(aes(y = Scenario_1, color = "Scenario 1: Increased ITN")) +
@@ -9319,23 +7969,22 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
 
 
 # ---- atacoraACT.R ----
-# Load necessary library
+# Use the Atacora reference simulation to compare the ACT scenarios.
 library(deSolve)
 library(readxl)
 library(tidyverse)
 library(readxl)
+# Read the Atacora net coverage input. The other intervention inputs are read where they are used.
 itn_atacora <- read_excel("itn-atacora.xlsx")
 tau_atacora <- read_excel("tau_atacora.xlsx")
 rho_atacora <- read_excel("rho_atacora.xlsx")
 itn1_atacora <- read_excel("itn1_atacora.xlsx")
 
-# Parameters of the model
+# Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
   mu_h=0.0000205,
   mu_b=0.0000947,
-  #mu_b=0.000947,
   rho=1/30,
-  #rho1=0.2,
   rho_0 = 1/30,
   rho_1 = 1/180,
   rho_2 = 1/(1*365),
@@ -9382,8 +8031,6 @@ parameters <- c(
   delta = 0.01,
   delta1=0.01,
   mu_m = 1/15,
-  #nu=1/(3.5),
-  #pseek=0.5,
   epsilon=1/20,
   epsilon1=1/10,
   tau_sev=1/10,
@@ -9403,7 +8050,7 @@ parameters <- c(
 
 
 
-# Initial state variables
+# Set the initial sizes of the human and mosquito compartments before solving the model.
 state <- c(
   S_under2 = 46573.07, E_under2 = 10000, A_under2 = 10000, C_under2 = 5000,Ct_under2=5000, Sev_under2=0, H_under2=0, T_under2 = 10000, R_under2 = 10000,P_smc2=0,
   S_25=46573.07, E_25=10000,  A_25=10000,  C_25=5000,Ct_25=5000,Sev_25=0, H_25=0,  T_25=10000,  R_25=10000, P_smc25=0,
@@ -9412,7 +8059,7 @@ state <- c(
   E_adult1 = 0, A_adult1 = 10000, C_adult1 = 50000, Ct_adult1=50000, Sev_adult1=0, H_adult1=0, T_adult1 = 0, R_adult1 = 0,P_iptp1=0,
   E_adult2 = 0, A_adult2 = 10000, C_adult2 = 100000, Ct_adult2=50000, Sev_adult2=0,H_adult2=0,T_adult2 = 0, R_adult2 = 0,P_iptp2=0,
   E_adult3 = 0, A_adult3 = 10000, R_adult3 = 0,P_iptp3=0,CInc1=0, CInc2=0, Incidence=0)
-# Define a function that applies SMC only during July to October
+# Turn seasonal malaria chemoprevention on only during the scheduled part of the year.
 smc_season <- function(times) {
   month <- (times %% 365) %/% 30.5 + 1 # Convert time to month (approx)
   if (month >= 7 & month <= 10) {
@@ -9421,12 +8068,11 @@ smc_season <- function(times) {
     return(0) # SMC is inactive
   }
 }
+# Read the indoor residual spraying coverage for Atacora.
 irs_atacora <- read_excel("irs_atacora.xlsx")
-# Model equations
+# Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
-    # Seasonal SMC modifier
-    #browser()
     tau_a=tau_atacora$Value3
     tau_t=tau_atacora$Time
     
@@ -9464,7 +8110,6 @@ model <- function(times, x, parms) {
       P_iptp0+P_iptp1+P_iptp2+P_iptp3
     
     Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-#seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
 seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
 
     lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -9480,7 +8125,6 @@ seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* p
     dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
     dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
    dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-    # Children from two to five
     dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
     dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
     dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -9492,7 +8136,6 @@ seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* p
     dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
     dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
     
-    # Children from five to ten
     dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
     dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
     dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -9503,8 +8146,6 @@ seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* p
     dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
     dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
     
-    # Adults dynamics
-    # Adult.
     dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
     dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
     dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -9515,7 +8156,6 @@ seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* p
     dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
     dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
     dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-    # Adult1
     dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
     dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
     dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -9526,7 +8166,6 @@ seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* p
     dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
     dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
     
-    # Adult2
     dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
     dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
     dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -9537,7 +8176,6 @@ seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* p
     dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
     dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
     
-    # Adult3
     dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
     dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
     dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -9547,7 +8185,6 @@ seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* p
     dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
     dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
     
-    # Return the rates of change
     list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
            dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
            dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -9559,19 +8196,16 @@ seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* p
     
   })
 }
-# Define the starting year
 start_year <- 1991
 
-# Time frame
+# Set the daily solver grid. The output is grouped by year later for comparison with the observations.
 times <- seq(1, 17145, by = 1)  
 
-# Solving the system of equations
+# Solve the model from the initial state using the parameters for this run.
 output <- ode(y = state, times = times, func = model, parms = parameters)
 
-# Convert output to data frame for easy handling
 output_df <- as.data.frame(output)
 
-# Convert time from days to years and add to the start year
 output_df <- output_df %>%
   mutate(year = start_year + (time / 365))
 
@@ -9599,7 +8233,6 @@ df1<-as_tibble(as.data.frame(output_df)) %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc1")) %>% 
   group_by(variable) %>% 
@@ -9611,7 +8244,6 @@ df1 %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc2")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -9620,7 +8252,6 @@ df1 %>%
   theme_minimal() +
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc22")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -9631,7 +8262,6 @@ df1 %>%
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
 
 
-#Population check
 df1 %>% 
   filter(variable %in% c("P")) %>% 
   ggplot()+
@@ -9641,11 +8271,9 @@ df1 %>%
   ylim(0, 120000000)
 
 
-# Agréger les données en années
 output_df_annual <- output_df %>%
   group_by(year = floor(start_year + (time / 365))) %>%
   summarize(across(-time, mean))
-# Tracer les données agrégées
 output_df_annual %>%
   pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
   ggplot(aes(x = year, y = value, color = variable)) +
@@ -9664,12 +8292,12 @@ df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>%
            E_adult3 + A_adult3 + R_adult3 +
            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
                                                                                                    S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
+         # Take differences of the cumulative counters to get new events per time step. Start the series at zero.
          Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
          IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
   pivot_longer(names_to = "variable", cols = !1)
 
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate1")) %>% 
   group_by(variable) %>% 
@@ -9680,7 +8308,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence1",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Inc22")) %>% 
   group_by(variable) %>% 
@@ -9691,7 +8318,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence22",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate2")) %>% 
   group_by(variable) %>% 
@@ -9702,7 +8328,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence2", x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Prevalence")) %>% 
   group_by(variable) %>% 
@@ -9713,6 +8338,7 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria prevalence", x=("year"), y =("new infections"))
 
+# Read the observed prevalence series used in the comparison plots.
 prevalence_atacora<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
@@ -9720,6 +8346,7 @@ clinic1_2019_2022<-clinic1[10:13]
 observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
+# Read the observed case data from the Atacora worksheet.
 clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
 clinic_2010_2018 <- clinic[1:9]
@@ -9757,21 +8384,15 @@ df1_annual %>%
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data, and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -9780,20 +8401,15 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -9802,7 +8418,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -9818,17 +8433,14 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -9837,20 +8449,15 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged1_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -9859,7 +8466,6 @@ ggplot(merged1_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -9889,22 +8495,16 @@ ggplot(merged1_data, aes(x = year)) +
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Prevalence, and 'year' is present in both datasets.
-# Ensure observed4 contains 'year' and 'clinic1' (observed prevalence data).
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -9913,12 +8513,9 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged1_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged1_data %>% filter(year <= 2018), size = 1
@@ -9936,11 +8533,9 @@ ggplot(merged1_data, aes(x = year)) +
     data = merged1_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged1_data %>% filter(year <= 2018),
     aes(
@@ -9949,7 +8544,6 @@ ggplot(merged1_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged1_data %>% filter(year >= 2018),
     aes(
@@ -9959,7 +8553,6 @@ ggplot(merged1_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -9983,22 +8576,16 @@ ggplot(merged1_data, aes(x = year)) +
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Incidence (Inc22), and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed incidence data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -10007,12 +8594,9 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged_data %>% filter(year <= 2018), size = 1
@@ -10030,11 +8614,9 @@ ggplot(merged_data, aes(x = year)) +
     data = merged_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year <= 2018),
     aes(
@@ -10043,7 +8625,6 @@ ggplot(merged_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year >= 2018),
     aes(
@@ -10053,7 +8634,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -10092,15 +8672,12 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# Function to run the base model
+# Run each intervention scenario on the same time grid so the annual outputs can be compared.
 run_scenario15 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -10117,12 +8694,10 @@ run_scenario15 <- function(params) {
       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-      # Define target years in days (from 1991)
       day_2025 = 12410  # 2025 in days
       day_2026 = 12775  # 2026 in days
       day_2027 = 13140  # 2027 in days
       
-      # Adjust ITN coverage and treatment coverage (pseek) based on the year
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% in 2025
         pseek = 0.53 # 53% in 2025
@@ -10154,27 +8729,6 @@ run_scenario15 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -10192,9 +8746,6 @@ run_scenario15 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -10205,7 +8756,6 @@ run_scenario15 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -10217,7 +8767,6 @@ run_scenario15 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -10228,8 +8777,6 @@ run_scenario15 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -10240,7 +8787,6 @@ run_scenario15 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -10251,7 +8797,6 @@ run_scenario15 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -10262,7 +8807,6 @@ run_scenario15 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -10272,7 +8816,6 @@ run_scenario15 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -10284,15 +8827,10 @@ run_scenario15 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -10318,25 +8856,17 @@ run_scenario15 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
 }
 
 
 
 
-# Function to run the base model
 run_scenario25 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -10359,12 +8889,10 @@ run_scenario25 <- function(params) {
         prop_smc = 0
       }
       
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025 in days
       day_2026 = 12775  # 2026 in days
       day_2027 = 13140  # 2027 in days
       
-      # Adjust ITN coverage and IPTp coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% ITN in 2025
         prop_iptp = 0.65 # 65% IPTp in 2025
@@ -10385,27 +8913,6 @@ run_scenario25 <- function(params) {
       }
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -10423,9 +8930,6 @@ run_scenario25 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -10436,7 +8940,6 @@ run_scenario25 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -10448,7 +8951,6 @@ run_scenario25 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -10459,8 +8961,6 @@ run_scenario25 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -10471,7 +8971,6 @@ run_scenario25 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -10482,7 +8981,6 @@ run_scenario25 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -10493,7 +8991,6 @@ run_scenario25 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -10503,7 +9000,6 @@ run_scenario25 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -10516,15 +9012,10 @@ run_scenario25 <- function(params) {
     })
   }
   
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -10547,11 +9038,6 @@ run_scenario25 <- function(params) {
     filter(variable %in% c("Inc2"))%>%filter(time >= 12045& time <= 17145) %>%
     group_by(variable) %>%
     return(df1)
-  # 
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
@@ -10564,15 +9050,11 @@ run_scenario25 <- function(params) {
 
 
 
-# Function to run the base model
 run_scenario35 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -10589,12 +9071,10 @@ run_scenario35 <- function(params) {
       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025
       day_2026 = 12775  # 2026
       day_2027 = 13140  # 2027
       
-      # Adjust ITN coverage and SMC coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         itn = 0.45  # 45% ITN in 2025
         prop_smc = 0.85 # 85% SMC in 2025
@@ -10608,14 +9088,12 @@ run_scenario35 <- function(params) {
         prop_smc = 0  # Default before 2025
       }
       
-      # Keep the IPTp logic unchanged
       if (times > 5840) {
         prop_iptp = prop_iptp
       } else {
         prop_iptp = 0
       }
       
-      # Apply ITN effectiveness from 2025 onwards
       if (times > day_2025) {
         itn_usage_2 = 0.9
         itn_eff = 0.95
@@ -10624,27 +9102,6 @@ run_scenario35 <- function(params) {
       
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -10662,9 +9119,6 @@ run_scenario35 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -10675,7 +9129,6 @@ run_scenario35 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -10687,7 +9140,6 @@ run_scenario35 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -10698,8 +9150,6 @@ run_scenario35 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -10710,7 +9160,6 @@ run_scenario35 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -10721,7 +9170,6 @@ run_scenario35 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -10732,7 +9180,6 @@ run_scenario35 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -10742,7 +9189,6 @@ run_scenario35 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -10754,15 +9200,10 @@ run_scenario35 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -10787,24 +9228,15 @@ run_scenario35 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
-  # 
 }
 
 
 
-# Function to run the base model
 run_scenario45 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -10822,13 +9254,10 @@ run_scenario45 <- function(params) {
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
       
-      # Define key time points (in days from 1991)
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025
       day_2026 = 12775  # 2026
       day_2027 = 13140  # 2027
       
-      # Adjust IRS coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         irs = 0.15  # 15% IRS in 2025
       } else if (times >= day_2026 & times < day_2027) {
@@ -10839,7 +9268,6 @@ run_scenario45 <- function(params) {
         irs = 0  # Default before 2025
       }
       
-      # Keep the IPTp and SMC logic unchanged
       if (times > 5840) {
         prop_iptp = prop_iptp
       } else {
@@ -10852,7 +9280,6 @@ run_scenario45 <- function(params) {
         prop_smc = 0
       }
       
-      # Apply IRS effectiveness from 2025 onwards
       if (times > day_2025) {
         irs_eff = 0.95
       }else
@@ -10861,27 +9288,6 @@ run_scenario45 <- function(params) {
 
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
-      # if (times > 10584) {
-      #   if (smc_season(times) == 1) {
-      #     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-      #     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-      #       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-      #       r_smc * seasonal_smc * E_under2
-      #     
-      #     dP_smc25 = r_smc * seasonal_smc * S_25 +
-      #       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-      #       r_smc * seasonal_smc * E_25
-      #   } else {
-      #     # Reset SMC compartments to zero outside the season
-      #     seasonal_smc = 0
-      #     dP_smc2 = -P_smc2
-      #     dP_smc25 = -P_smc25
-      #   }
-      # } else {
-      #   seasonal_smc = 0
-      #   dP_smc2 = 0
-      #   dP_smc25 = 0
-      # }
       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -10899,9 +9305,6 @@ run_scenario45 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -10912,7 +9315,6 @@ run_scenario45 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -10924,7 +9326,6 @@ run_scenario45 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -10935,8 +9336,6 @@ run_scenario45 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -10947,7 +9346,6 @@ run_scenario45 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -10958,7 +9356,6 @@ run_scenario45 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -10969,7 +9366,6 @@ run_scenario45 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -10979,7 +9375,6 @@ run_scenario45 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -10991,15 +9386,10 @@ run_scenario45 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -11024,10 +9414,6 @@ run_scenario45 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
@@ -11038,15 +9424,11 @@ run_scenario45 <- function(params) {
 
 
 
-# Function to run the base model
 run_scenario55 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -11064,12 +9446,10 @@ run_scenario55 <- function(params) {
       
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
       
-# Define key time points (in days from 1991)
 day_2025 = 12410  # 2025
 day_2026 = 12775  # 2026
 day_2027 = 13140  # 2027
 
-# Adjust ITN coverage
 if (times >= day_2025 & times < day_2026) {
   itn = 0.45  # 45% ITN in 2025
 } else if (times >= day_2026 & times < day_2027) {
@@ -11080,7 +9460,6 @@ if (times >= day_2025 & times < day_2026) {
   itn = itn  # Keep baseline coverage before 2025
 }
 
-# Adjust SMC coverage
 if (times >= day_2025 & times < day_2026) {
   prop_smc = 0.85  # 85% SMC in 2025
 } else if (times >= day_2026) {
@@ -11089,7 +9468,6 @@ if (times >= day_2025 & times < day_2026) {
   prop_smc = 0  # No SMC before 2025
 }
 
-# Adjust IPTp coverage
 if (times >= day_2025 & times < day_2026) {
   prop_iptp = 0.65  # 65% IPTp in 2025
 } else if (times >= day_2026 & times < day_2027) {
@@ -11100,7 +9478,6 @@ if (times >= day_2025 & times < day_2026) {
   prop_iptp = prop_iptp  # Maintain previous value before 2025
 }
 
-# Adjust treatment seeking (pseek)
 if (times >= day_2025 & times < day_2026) {
   pseek = 0.53  # 53% treatment seeking in 2025
 } else if (times >= day_2026 & times < day_2027) {
@@ -11111,7 +9488,6 @@ if (times >= day_2025 & times < day_2026) {
   pseek = pseek  # Keep previous coverage before 2025
 }
 
-# Adjust IRS coverage
 if (times >= day_2025 & times < day_2026) {
   irs = 0.15  # 15% IRS in 2025
 } else if (times >= day_2026 & times < day_2027) {
@@ -11122,7 +9498,6 @@ if (times >= day_2025 & times < day_2026) {
   irs = 0  # No IRS before 2025
 }
 
-# IRS effectiveness from 2026 onward
 if (times > day_2025) {
   irs_eff = 0.95
   itn_usage_2=0.9
@@ -11130,27 +9505,6 @@ if (times > day_2025) {
 }
 seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
 
-# if (times > 10584) {
-#   if (smc_season(times) == 1) {
-#     seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-#     dP_smc2 = r_smc * seasonal_smc * S_under2 +
-#       r_smc * seasonal_smc * R_under2 - mu_h * P_smc2 +
-#       r_smc * seasonal_smc * E_under2
-#     
-#     dP_smc25 = r_smc * seasonal_smc * S_25 +
-#       r_smc * seasonal_smc * R_25 - mu_h * P_smc25 +
-#       r_smc * seasonal_smc * E_25
-#   } else {
-#     # Reset SMC compartments to zero outside the season
-#     seasonal_smc = 0
-#     dP_smc2 = -P_smc2
-#     dP_smc25 = -P_smc25
-#   }
-# } else {
-#   seasonal_smc = 0
-#   dP_smc2 = 0
-#   dP_smc25 = 0
-# }
 P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
   S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
   S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
@@ -11168,9 +9522,6 @@ seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* p
 lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
 lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
 
-#lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-#lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-# Children under two dynamics
 dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
 dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
 dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -11181,7 +9532,6 @@ dH_under2=tau_sev*Sev_under2 - (r_sev+ mu_sev2 + mu_h)*H_under2-alpha2*H_under2
 dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
 dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
 dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-# Children from two to five
 dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
 dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
 dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -11193,7 +9543,6 @@ dT_25 = tau * Ct_25-r*T_25-alpha1*T_25-mu_h*T_25+alpha2*T_under2
 dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
 dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
 
-# Children from five to ten
 dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
 dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
 dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -11204,8 +9553,6 @@ dH_510=tau_sev*Sev_510 - (r_sev1+ mu_sev2 + mu_h)*H_510-alpha*H_510+alpha1*H_und
 dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
 dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
 
-# Adults dynamics
-# Adult.
 dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
 dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
 dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -11216,7 +9563,6 @@ dH_adult=tau_sev*Sev_adult - (r_sev+ mu_sev2 + mu_h)*H_adult+alpha*H_under2
 dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
 dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
 dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-# Adult1
 dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
 dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
 dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -11227,7 +9573,6 @@ dT_adult1 <- tau * Ct_adult1 - r * T_adult1-mu_h*T_adult1
 dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
 dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
 
-# Adult2
 dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
 dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
 dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -11238,7 +9583,6 @@ dT_adult2 <- tau * Ct_adult2 - r * T_adult2-mu_h*T_adult2
 dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
 dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
 
-# Adult3
 dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
 dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
 dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -11248,7 +9592,6 @@ dCInc1=lambda_1*(S_under2+S_25)
 dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
 dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
 
-# Return the rates of change
 list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
        dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
        dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -11260,15 +9603,10 @@ list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_un
 
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -11293,24 +9631,17 @@ list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_un
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
 
 
 
-# Function to run the base model
+# Run the reference case used to measure changes under the intervention scenarios.
 run_baseline5 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
       
-      #Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value2
       tau_t=tau_atacora$Time
       
@@ -11370,9 +9701,6 @@ run_baseline5 <- function(params) {
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
       
-      #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-      # Children under two dynamics
       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
@@ -11383,7 +9711,6 @@ run_baseline5 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -11395,7 +9722,6 @@ run_baseline5 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -11406,8 +9732,6 @@ run_baseline5 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -11418,7 +9742,6 @@ run_baseline5 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -11429,7 +9752,6 @@ run_baseline5 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -11440,7 +9762,6 @@ run_baseline5 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -11450,7 +9771,6 @@ run_baseline5 <- function(params) {
       dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3) +lambda_1*(S_under2+S_25+S_510)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -11462,15 +9782,10 @@ run_baseline5 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
@@ -11496,15 +9811,10 @@ run_baseline5 <- function(params) {
     group_by(variable) %>%
     return(df1)
   
-  # df1_annual<-df1_annual %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(year >= 2025& year <= 2033) %>% 
-  #   group_by(variable) %>% 
-  #   return(df1_annual)
   
   
 }
 
-# Combine results into a data frame for plotting
 results_df1 <- data.frame(
   Time = run_baseline5(parameters)$time,  # Assuming year is in the Time results
   Baseline = run_baseline5(parameters)$value,
@@ -11513,7 +9823,6 @@ results_df1 <- data.frame(
   Scenario_3 = run_scenario35(parameters)$value,
   Scenario_4 = run_scenario45(parameters)$value,
   Scenario_5 = run_scenario55(parameters)$value,
-  # Example uncertainty ranges (adjust based on your data)
   Baseline_Lower = run_baseline5(parameters)$value * 0.90,  # 5% lower
   Baseline_Upper = run_baseline5(parameters)$value * 1.10,  # 5% upper
   Scenario_1_Lower = run_scenario15(parameters)$value * 0.90,
@@ -11528,10 +9837,8 @@ results_df1 <- data.frame(
   Scenario_5_Upper = run_scenario55(parameters)$value * 1.10
 )
 
-# Create the plot for Inc2 values with custom colors and shading
 ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   
-  # Shaded regions (ribbons) without legend
   geom_ribbon(aes(ymin = Baseline_Lower, ymax = Baseline_Upper, fill = "Baseline"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_1_Lower, ymax = Scenario_1_Upper, fill = "Scenario 1: ITN+ACT"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_2_Lower, ymax = Scenario_2_Upper, fill = "Scenario 2: ITN+IPTp"), alpha = 0.2, show.legend = FALSE) +
@@ -11539,7 +9846,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   geom_ribbon(aes(ymin = Scenario_4_Lower, ymax = Scenario_4_Upper, fill = "Scenario 4: IRS"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(aes(ymin = Scenario_5_Lower, ymax = Scenario_5_Upper, fill = "Scenario 5: ITN+ACT+SMC+IPTp+IRS"), alpha = 0.2, show.legend = FALSE) +
   
-  # Lines
   geom_line(aes(y = Baseline, color = "Baseline"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_1, color = "Scenario 1: ITN+ACT"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_2, color = "Scenario 2: ITN+IPTp"), linewidth = 0.7) +
@@ -11547,7 +9853,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
   geom_line(aes(y = Scenario_4, color = "Scenario 4: IRS"), linewidth = 0.7) +
   geom_line(aes(y = Scenario_5, color = "Scenario 5: ITN+ACT+SMC+IPTp+IRS"), linewidth = 0.7) +
   
-  # Labels and legend
   labs(
     title = "Malaria Incidence Rate: Baseline vs Scenarios in Atacora Region",
     x = "Time (years)",
@@ -11556,7 +9861,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     fill = "Uncertainty"
   ) +
   
-  # Custom colors
   scale_color_manual(values = c(
     "Baseline" = "#1f77b4",           # Blue
     "Scenario 1: ITN+ACT" = "#ff7f0e",  # Orange
@@ -11574,7 +9878,6 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
     "Scenario 5: ITN+ACT+SMC+IPTp+IRS" = "#8c564b"
   )) +
   
-  # Improve theme and legend
   theme_minimal() +
   theme(
     plot.title = element_text(hjust = 0.5, size = 14, face = "bold"),
@@ -11589,23 +9892,22 @@ ggplot(results_df1, aes(x = start_year + (Time / 365))) +
 
 
 # ---- atacoraInc22.R ----
-# Load necessary library
+# Use changes in the cumulative Incidence counter to calculate Inc22 for the annual comparisons.
 library(deSolve)
 library(readxl)
 library(tidyverse)
 library(readxl)
+# Read the Atacora net coverage input. The other intervention inputs are read where they are used.
 itn_atacora <- read_excel("itn-atacora.xlsx")
 tau_atacora <- read_excel("tau_atacora.xlsx")
 rho_atacora <- read_excel("rho_atacora.xlsx")
 itn1_atacora <- read_excel("itn1_atacora.xlsx")
 
-# Parameters of the model
+# Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
   mu_h=0.0000205,
   mu_b=0.0000947,
-  #mu_b=0.000947,
   rho=1/30,
-  #rho1=0.2,
   rho_0 = 1/30,
   rho_1 = 1/180,
   rho_2 = 1/(1*365),
@@ -11651,8 +9953,6 @@ parameters <- c(
   delta = 0.01,
   delta1=0.01,
   mu_m = 1/15,
-  #nu=1/(3.5),
-  #pseek=0.5,
   epsilon=1/20,
   epsilon1=1/10,
   tau_sev=1/10,
@@ -11672,7 +9972,7 @@ parameters <- c(
 
 
 
-# Initial state variables
+# Set the initial sizes of the human and mosquito compartments before solving the model.
 state <- c(
   S_under2 = 46573.07, E_under2 = 10000, A_under2 = 10000, C_under2 = 5000,Ct_under2=5000, Sev_under2=0, H_under2=0, T_under2 = 10000, R_under2 = 10000,P_smc2=0,
   S_25=46573.07, E_25=10000,  A_25=10000,  C_25=5000,Ct_25=5000,Sev_25=0, H_25=0,  T_25=10000,  R_25=10000, P_smc25=0,
@@ -11681,7 +9981,7 @@ state <- c(
   E_adult1 = 0, A_adult1 = 10000, C_adult1 = 50000, Ct_adult1=50000, Sev_adult1=0, H_adult1=0, T_adult1 = 0, R_adult1 = 0,P_iptp1=0,
   E_adult2 = 0, A_adult2 = 10000, C_adult2 = 100000, Ct_adult2=50000, Sev_adult2=0,H_adult2=0,T_adult2 = 0, R_adult2 = 0,P_iptp2=0,
   E_adult3 = 0, A_adult3 = 10000, R_adult3 = 0,P_iptp3=0,CInc1=0, CInc2=0, Incidence=0)
-# Define a function that applies SMC only during July to October
+# Turn seasonal malaria chemoprevention on only during the scheduled part of the year.
 smc_season <- function(times) {
   month <- (times %% 365) %/% 30.5 + 1 # Convert time to month (approx)
   if (month >= 7 & month <= 10) {
@@ -11690,12 +9990,11 @@ smc_season <- function(times) {
     return(0) # SMC is inactive
   }
 }
+# Read the indoor residual spraying coverage for Atacora.
 irs_atacora <- read_excel("irs_atacora.xlsx")
-# Model equations
+# Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
-    # Seasonal SMC modifier
-    #browser()
     tau_a=tau_atacora$Value3
     tau_t=tau_atacora$Time
     itn_usage= itn_atacora$Userate
@@ -11733,7 +10032,6 @@ model <- function(times, x, parms) {
       P_iptp0+P_iptp1+P_iptp2+P_iptp3
     
     Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-    #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
     seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
     
     lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -11749,7 +10047,6 @@ model <- function(times, x, parms) {
     dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
     dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
     dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-    # Children from two to five
     dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
     dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
     dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -11761,7 +10058,6 @@ model <- function(times, x, parms) {
     dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
     dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
     
-    # Children from five to ten
     dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
     dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
     dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -11772,8 +10068,6 @@ model <- function(times, x, parms) {
     dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
     dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
     
-    # Adults dynamics
-    # Adult.
     dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
     dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
     dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -11784,7 +10078,6 @@ model <- function(times, x, parms) {
     dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
     dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
     dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-    # Adult1
     dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
     dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
     dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -11795,7 +10088,6 @@ model <- function(times, x, parms) {
     dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
     dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
     
-    # Adult2
     dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
     dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
     dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -11806,7 +10098,6 @@ model <- function(times, x, parms) {
     dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
     dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
     
-    # Adult3
     dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
     dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
     dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -11816,7 +10107,6 @@ model <- function(times, x, parms) {
     dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
     dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
     
-    # Return the rates of change
     list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
            dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
            dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -11828,19 +10118,16 @@ model <- function(times, x, parms) {
     
   })
 }
-# Define the starting year
 start_year <- 1991
 
-# Time frame
+# Set the daily solver grid. The output is grouped by year later for comparison with the observations.
 times <- seq(1, 21900, by = 1)  
 
-# Solving the system of equations
+# Solve the model from the initial state using the parameters for this run.
 output <- ode(y = state, times = times, func = model, parms = parameters)
 
-# Convert output to data frame for easy handling
 output_df <- as.data.frame(output)
 
-# Convert time from days to years and add to the start year
 output_df <- output_df %>%
   mutate(year = start_year + (time / 365))
 
@@ -11868,7 +10155,6 @@ df1<-as_tibble(as.data.frame(output_df)) %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc1")) %>% 
   group_by(variable) %>% 
@@ -11880,7 +10166,6 @@ df1 %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc2")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -11889,7 +10174,6 @@ df1 %>%
   theme_minimal() +
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc22")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -11900,7 +10184,6 @@ df1 %>%
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
 
 
-#Population check
 df1 %>% 
   filter(variable %in% c("P")) %>% 
   ggplot()+
@@ -11910,11 +10193,9 @@ df1 %>%
   ylim(0, 120000000)
 
 
-# Agréger les données en années
 output_df_annual <- output_df %>%
   group_by(year = floor(start_year + (time / 365))) %>%
   summarize(across(-time, mean))
-# Tracer les données agrégées
 output_df_annual %>%
   pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
   ggplot(aes(x = year, y = value, color = variable)) +
@@ -11933,12 +10214,12 @@ df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>%
            E_adult3 + A_adult3 + R_adult3 +
            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
                                                                                                                   S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
+         # Take differences of the cumulative counters to get new events per time step. Start the series at zero.
          Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
          IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
   pivot_longer(names_to = "variable", cols = !1)
 
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate1")) %>% 
   group_by(variable) %>% 
@@ -11949,7 +10230,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence1",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Inc22")) %>% 
   group_by(variable) %>% 
@@ -11960,7 +10240,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence22",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate2")) %>% 
   group_by(variable) %>% 
@@ -11971,7 +10250,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence2", x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Prevalence")) %>% 
   group_by(variable) %>% 
@@ -11982,6 +10260,7 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria prevalence", x=("year"), y =("new infections"))
 
+# Read the observed prevalence series used in the comparison plots.
 prevalence_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
@@ -11989,6 +10268,7 @@ clinic1_2019_2022<-clinic1[10:13]
 observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
+# Read the observed case data from the Atacora worksheet.
 clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", 
                                     sheet = "Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
@@ -12027,21 +10307,15 @@ df1_annual %>%
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data, and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -12050,20 +10324,15 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -12072,7 +10341,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -12088,17 +10356,14 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -12107,41 +10372,8 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# # Step 5: Plot with residuals and confidence intervals
-# p2<-ggplot(merged1_data, aes(x = year)) +
-#   # Simulated data (red)
-#   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
-#   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
-#   
-#   # Observed data (blue)
-#   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
-#   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
-#   
-#   # Confidence interval ribbon for simulated data
-#   geom_ribbon(
-#     aes(
-#       ymin = simulated_value + stats$lower_ci,
-#       ymax = simulated_value + stats$upper_ci
-#     ),
-#     alpha = 0.2, fill = "#1f77b4"
-#   ) +
-#   
-#   # Customizing the colors in the legend
-#   scale_colour_manual(
-#     values = c("Simulated" = "red", "Observed" = "black")
-#   ) +
-#   
-#   labs(
-#     title = "Malaria Prevalence with Confidence Intervals",
-#     x = "Year", y = "Prevalence",
-#     colour = "Legend"
-#   ) +
-#   theme_minimal()
-# 
-# 
 
 
 
@@ -12159,22 +10391,16 @@ print(stats)
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Prevalence, and 'year' is present in both datasets.
-# Ensure observed4 contains 'year' and 'clinic1' (observed prevalence data).
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -12217,70 +10443,10 @@ merged_data <- merged_data %>%
     ),
     upper_bound = simulated_value + incidence_stats$upper_ci
   )
-# Print confidence interval stats
 print(stats)
-# 
-# # Step 5: Plot with residuals and confidence intervals
-# p3<-ggplot(merged1_data, aes(x = year)) +
-#   # Simulated data (2010-2018: red, 2019-2022: blue)
-#   geom_line(
-#     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
-#     data = merged1_data %>% filter(year <= 2018), size = 1
-#   ) +
-#   geom_line(
-#     aes(y = simulated_value, colour = "Validated (2019-2022)"), 
-#     data = merged1_data %>% filter(year >= 2018), size = 1
-#   ) +
-#   geom_point(
-#     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
-#     data = merged1_data %>% filter(year <= 2018), size = 2
-#   ) +
-#   geom_point(
-#     aes(y = simulated_value, colour = "Validated (2019-2022)"), 
-#     data = merged1_data %>% filter(year >= 2018), size = 2
-#   ) +
-#   
-#   # Observed data (black)
-#   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
-#   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
-#   
-#   # Confidence interval ribbon for fitting period (2010-2018, including 2018)
-#   geom_ribbon(
-#     data = merged1_data %>% filter(year <= 2018),
-#     aes(
-#       ymin = simulated_value + stats$lower_ci,
-#       ymax = simulated_value + stats$upper_ci
-#     ),
-#     alpha = 0.2, fill = "red"
-#   ) +
-#   # Confidence interval ribbon for validation period (2018-2022, including 2018)
-#   geom_ribbon(
-#     data = merged1_data %>% filter(year >= 2018),
-#     aes(
-#       ymin = simulated_value + stats$lower_ci,
-#       ymax = simulated_value + stats$upper_ci
-#     ),
-#     alpha = 0.2, fill = "blue"
-#   ) +
-#   
-#   # Customizing the colors in the legend
-#   scale_colour_manual(
-#     values = c(
-#       "Fitted (2010-2018)" = "red",
-#       "Validated (2019-2022)" = "blue",
-#       "Observed" = "black"
-#     )
-#   ) +
-#   
-#   labs(
-#     x = "Year", y = "Prevalence",
-#     colour = "Legend"
-#   ) +
-#   theme_minimal()
 
 
 
-# PLOS ONE–ready prevalence plot
 p4 <- ggplot(merged1_data, aes(x = year)) +
   
   geom_ribbon(
@@ -12302,7 +10468,6 @@ p4 <- ggplot(merged1_data, aes(x = year)) +
     fill = "blue",
     alpha = 0.20
   ) +
-  # Fitted model predictions
   geom_line(
     data = merged1_data %>% filter(year <= 2018),
     aes(
@@ -12321,8 +10486,6 @@ p4 <- ggplot(merged1_data, aes(x = year)) +
     size = 3
   ) +
   
-  # Validation model predictions
-  # Include 2018 in the line to connect the two periods
   geom_line(
     data = merged1_data %>% filter(year >= 2018),
     aes(
@@ -12332,7 +10495,6 @@ p4 <- ggplot(merged1_data, aes(x = year)) +
     linewidth = 1.2
   ) +
   
-  # Start validation points in 2019 to avoid duplicating the 2018 point
   geom_point(
     data = merged1_data %>% filter(year >= 2019),
     aes(
@@ -12342,7 +10504,6 @@ p4 <- ggplot(merged1_data, aes(x = year)) +
     size = 3
   ) +
   
-  # Observed prevalence
   geom_line(
     aes(
       y = clinic1,
@@ -12431,7 +10592,6 @@ p4 <- ggplot(merged1_data, aes(x = year)) +
     legend.key.width = unit(1.6, "cm"),
     legend.key.height = unit(0.8, "cm"),
     
-    # More spacing between legend entries
     legend.spacing.x = unit(0.5, "cm"),
     
     panel.background = element_rect(
@@ -12457,26 +10617,19 @@ p4 <- ggplot(merged1_data, aes(x = year)) +
       )
     )
   )
-# Display the plot
 p4
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Incidence (Inc22), and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed incidence data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -12485,12 +10638,9 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged_data %>% filter(year <= 2018), size = 1
@@ -12508,11 +10658,9 @@ ggplot(merged_data, aes(x = year)) +
     data = merged_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year <= 2018),
     aes(
@@ -12521,7 +10669,6 @@ ggplot(merged_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year >= 2018),
     aes(
@@ -12531,7 +10678,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -12551,7 +10697,6 @@ ggplot(merged_data, aes(x = year)) +
 
 
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"),
     data = merged_data %>% filter(year <= 2018),
@@ -12613,7 +10758,6 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# Calculate incidence residual statistics
 incidence_stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual, na.rm = TRUE),
@@ -12622,7 +10766,6 @@ incidence_stats <- merged_data %>%
     upper_ci      = mean_residual + 1.96 * sd_residual
   )
 
-# Add ribbon limits to the incidence dataset
 merged_data <- merged_data %>%
   mutate(
     lower_bound = pmax(
@@ -12634,7 +10777,6 @@ merged_data <- merged_data %>%
 
 
 
-# PLOS ONE–ready incidence plot
 p_inc1 <- ggplot(merged_data, aes(x = year)) +
   
   geom_ribbon(
@@ -12656,7 +10798,6 @@ p_inc1 <- ggplot(merged_data, aes(x = year)) +
     fill = "blue",
     alpha = 0.20
   ) +
-  # Fitted model predictions
   geom_line(
     data = merged_data %>% filter(year <= 2018),
     aes(
@@ -12675,8 +10816,6 @@ p_inc1 <- ggplot(merged_data, aes(x = year)) +
     size = 3
   ) +
   
-  # Validation model predictions
-  # Include 2018 in the line to connect both periods
   geom_line(
     data = merged_data %>% filter(year >= 2018),
     aes(
@@ -12686,7 +10825,6 @@ p_inc1 <- ggplot(merged_data, aes(x = year)) +
     linewidth = 1.2
   ) +
   
-  # Start validation points in 2019 to avoid duplicating 2018
   geom_point(
     data = merged_data %>% filter(year >= 2019),
     aes(
@@ -12696,7 +10834,6 @@ p_inc1 <- ggplot(merged_data, aes(x = year)) +
     size = 3
   ) +
   
-  # Observed incidence
   geom_line(
     aes(
       y = clinic,
@@ -12807,7 +10944,6 @@ p_inc1 <- ggplot(merged_data, aes(x = year)) +
       )
     )
   )
-# Display the plot
 p_inc1
 
 p_atacora<-p4/p_inc1
@@ -12816,8 +10952,6 @@ p_atacora<-p4/p_inc1
 
 library(patchwork)
 
-# Combine the prevalence and incidence plots vertically
-# and add panel labels A and B
 p_atacora <- (p4 / p_inc1) +
   plot_annotation(tag_levels = "A") &
   theme(
@@ -12829,10 +10963,8 @@ p_atacora <- (p4 / p_inc1) +
     )
   
 
-# Display the combined figure
 p_atacora
 
-# Save as a PLOS ONE–ready TIFF file
 ggsave(
   filename = "Fig_Atacora_Model_Fit.tiff",
   plot = p_atacora,
@@ -12855,14 +10987,11 @@ ggsave(
 
 
 
-# Function to run the base model
+# Run each intervention scenario on the same time grid so the annual outputs can be compared.
 run_scenario15 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
-      #browser()
       
-      # Define target years in days (from 1991)
       day_2025 = 12410  # 2025 in days
       day_2026 = 12775  # 2026 in days
       day_2027 = 13140  # 2027 in days
@@ -12885,7 +11014,6 @@ run_scenario15 <- function(params) {
       
       
         
-        # Adjust ITN coverage and treatment coverage (pseek) based on the year
         if (times >= day_2025 & times < day_2026) {
           itn = 0.7
           pseek = 0.48
@@ -12921,12 +11049,6 @@ run_scenario15 <- function(params) {
       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
       
       
-      # if (times>5840){
-      #   prop_iptp=0.5
-      # }
-      # else
-      # {
-      #   prop_iptp=0
       
       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
       
@@ -12940,7 +11062,6 @@ run_scenario15 <- function(params) {
         P_iptp0+P_iptp1+P_iptp2+P_iptp3
       
       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-      #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -12956,7 +11077,6 @@ run_scenario15 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -12968,7 +11088,6 @@ run_scenario15 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -12979,8 +11098,6 @@ run_scenario15 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -12991,7 +11108,6 @@ run_scenario15 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -13002,7 +11118,6 @@ run_scenario15 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -13013,7 +11128,6 @@ run_scenario15 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -13023,7 +11137,6 @@ run_scenario15 <- function(params) {
       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -13035,38 +11148,19 @@ run_scenario15 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
   
   
-  # df1<-as_tibble(as.data.frame(output_df)) %>% 
-  #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-  #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-  #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-  #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-  #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-  #            E_adult3 + A_adult3 + R_adult3 +
-  #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-  #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-  #   pivot_longer(names_to = "variable", cols = !1)
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
-  # Tracer les données agrégées
   output_df_annual %>%
     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
     ggplot(aes(x = year, y = value, color = variable)) +
@@ -13091,10 +11185,6 @@ run_scenario15 <- function(params) {
   
   
   
-  # df1<-df1 %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-  #   group_by(variable) %>%
-  #   return(df1)
   
   df1_annual<-df1_annual %>%
     filter(variable %in% c("Inc22"))%>%filter(year >= 2010& year <= 2050) %>%
@@ -13105,645 +11195,10 @@ run_scenario15 <- function(params) {
 
 
 
-# # Function to run the base model
-# run_scenario25 <- function(params) {
-#   model <- function(times, x, parms) {
-#     with(as.list(c(x, parms)), {
-#       # Seasonal SMC modifier
-#       #browser()
-#       tau_a=tau_atacora$Value4
-#       tau_t=tau_atacora$Time
-#       itn_usage= itn_atacora$Userate
-#       rho_a=rho_atacora$Value
-#       rho_t=rho_atacora$Time
-#       itn_cov = itn_atacora$Value1 
-#       itn_t =itn_atacora$Time
-#       irs_cov = irs_atacora$Value1 
-#       pseek1=irs_atacora$Value3
-#       irs_t =irs_atacora$Time
-#       irs <- approx(x = irs_t, y = irs_cov, xout = times, rule = 2)$y
-#       nu <- approx(x = tau_t, y = tau_a, xout = times, rule = 2)$y
-#       rho1 <- approx(x = rho_t, y = rho_a, xout = times, rule = 2)$y
-#       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
-#       itn_usage_2 <- approx(x = itn_t, y = itn_usage, xout = times, rule = 2)$y
-#       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-#       
-#       
-#       if (times>5840){
-#         prop_iptp=prop_iptp
-#       }
-#       else
-#       {
-#         prop_iptp=0
-#       }
-#       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-#       
-#       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#         S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#         E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#         E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#         E_adult3 + A_adult3 + R_adult3 +
-#         P_iptp0+P_iptp1+P_iptp2+P_iptp3
-#       
-#       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-#       #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       
-#       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       
-#       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
-#       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
-#       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
-#       dC_under2 = omega * (1 - p_a4) *(1-pseek)* E_under2 -gamma*C_under2-alpha2*C_under2-mu_h*C_under2-nu*C_under2+epsilon*Sev_under2
-#       dCt_under2=omega * (1 - p_a4) *pseek* E_under2 - tau * Ct_under2-alpha2*Ct_under2-mu_h*Ct_under2
-#       dSev_under2=nu*C_under2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_under2-alpha2*Sev_under2
-#       dH_under2=tau_sev*Sev_under2 - (r_sev+ mu_sev2 + mu_h)*H_under2-alpha2*H_under2
-#       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
-#       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
-#       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-#       # Children from two to five
-#       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
-#       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
-#       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
-#       dC_25 = omega1 * (1 - p_a) *(1-pseek)* E_25-gamma1*C_25-alpha1*C_25-mu_h*C_25+alpha2*C_under2+epsilon1*Sev_25-nu*C_25
-#       dCt_25=omega1 * (1 - p_a) *pseek* E_25 - tau * Ct_25-alpha1*Ct_25-mu_h*Ct_25+alpha2*Ct_under2
-#       dSev_25=nu*C_25 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_25-alpha1*Sev_25+alpha2*Sev_under2
-#       dH_25=tau_sev*Sev_25 - (r_sev1+ mu_sev2 + mu_h)*H_25-alpha1*H_25+alpha2*H_under2
-#       dT_25 = tau * Ct_25-r*T_25-alpha1*T_25-mu_h*T_25+alpha2*T_under2
-#       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
-#       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
-#       
-#       # Children from five to ten
-#       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
-#       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
-#       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
-#       dC_510 = omega1 * (1 - p_a) *(1-pseek)* E_510 -gamma1*C_510-alpha*C_510-mu_h*C_510+alpha1*C_25+epsilon1*Sev_510-nu*C_510
-#       dCt_510=omega1 * (1 - p_a) *pseek* E_510 - tau * Ct_510-alpha*Ct_510-mu_h*Ct_510+alpha1*Ct_25
-#       dSev_510=nu*C_510 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_510-alpha*Sev_510+alpha1*Sev_25
-#       dH_510=tau_sev*Sev_510 - (r_sev1+ mu_sev2 + mu_h)*H_510-alpha*H_510+alpha1*H_under2
-#       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
-#       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
-#       
-#       # Adults dynamics
-#       # Adult.
-#       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
-#       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
-#       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
-#       dC_adult <- omega * (1 - Pa0) *(1-pseek)* E_adult -gamma*C_adult-mu_h*C_adult+alpha*C_510+epsilon*Sev_adult-nu*C_adult
-#       dCt_adult=omega * (1 - p_a) *pseek* E_adult - tau * Ct_adult-mu_h*Ct_adult+alpha*Ct_under2
-#       dSev_adult=nu*C_adult - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult+alpha*Sev_under2
-#       dH_adult=tau_sev*Sev_adult - (r_sev+ mu_sev2 + mu_h)*H_adult+alpha*H_under2
-#       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
-#       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
-#       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-#       # Adult1
-#       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
-#       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
-#       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
-#       dCt_adult1=omega * (1 - p_a) *pseek* E_adult1 - tau * Ct_adult1-mu_h*Ct_adult1
-#       dSev_adult1=nu*C_adult1 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult1
-#       dH_adult1=tau_sev*Sev_adult1 - (r_sev+ mu_sev2 + mu_h)*H_adult1
-#       dT_adult1 <- tau * Ct_adult1 - r * T_adult1-mu_h*T_adult1
-#       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
-#       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
-#       
-#       # Adult2
-#       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
-#       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
-#       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
-#       dCt_adult2=omega * (1 - p_a) *pseek* E_adult2 - tau * Ct_adult2-mu_h*Ct_adult2
-#       dSev_adult2=nu*C_adult2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult2
-#       dH_adult2=tau_sev*Sev_adult2 - (r_sev+ mu_sev2 + mu_h)*H_adult2
-#       dT_adult2 <- tau * Ct_adult2 - r * T_adult2-mu_h*T_adult2
-#       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
-#       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
-#       
-#       # Adult3
-#       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
-#       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
-#       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
-#       dP_iptp3=r_iptp*prop_iptp*prop_pregnant*(R_adult2+E_adult3+A_adult3+R_adult3)-mu_h*P_iptp3-gamma_iptp*P_iptp3
-#       
-#       dCInc1=omega * (1 - p_a) *pseek* (E_under2+ E_25) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25)
-#       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
-#       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
-#       
-#       # Return the rates of change
-#       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
-#              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
-#              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
-#              dS_adult, dE_adult, dA_adult, dC_adult, dCt_adult, dSev_adult, dH_adult, dT_adult, dR_adult,dP_iptp0,
-#              dE_adult1, dA_adult1, dC_adult1,dCt_adult1, dSev_adult1, dH_adult1, dT_adult1, dR_adult1,dP_iptp1,
-#              dE_adult2, dA_adult2, dC_adult2, dCt_adult2, dSev_adult2, dH_adult2, dT_adult2, dR_adult2,dP_iptp2,
-#              dE_adult3, dA_adult3, dR_adult3,dP_iptp3,
-#              dCInc1, dCInc2,dIncidence))
-#       
-#     })
-#   }
-#   
-#   # For example, use parameters in your differential equations
-#   # Return the results (e.g., infection prevalence over time)
-#   # Solving the system of equations
-#   output <- ode(y = state, times = times, func = model, parms = params)
-#   
-#   # Convert output to data frame for easy handling
-#   output_df <- as.data.frame(output)
-#   
-#   # Convert time from days to years and add to the start year
-#   output_df <- output_df %>%
-#     mutate(year = start_year + (time / 365))
-#   
-#   
-#   
-#   # df1<-as_tibble(as.data.frame(output_df)) %>% 
-#   #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#   #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#   #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#   #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#   #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#   #            E_adult3 + A_adult3 + R_adult3 +
-#   #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#   #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-#   #   pivot_longer(names_to = "variable", cols = !1)
-#   
-#   # Agréger les données en années
-#   output_df_annual <- output_df %>%
-#     group_by(year = floor(start_year + (time / 365))) %>%
-#     summarize(across(-time, mean))
-#   # Tracer les données agrégées
-#   output_df_annual %>%
-#     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
-#     ggplot(aes(x = year, y = value, color = variable)) +
-#     geom_line() +
-#     facet_wrap(~ variable, scales = "free") +
-#     theme_minimal() +
-#     labs(title = "SEIR model (aggregated by year)", x = "Year", y = "Population")
-#   
-#   df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>% 
-#     mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#              S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#              S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#              S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#              E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#              E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#              E_adult3 + A_adult3 + R_adult3 +
-#              P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#                                                                                                                     S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
-#            IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
-#     pivot_longer(names_to = "variable", cols = !1)
-#   
-#   
-#   
-#   # df1<-df1 %>%
-#   #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-#   #   group_by(variable) %>%
-#   #   return(df1)
-#   
-#   df1_annual<-df1_annual %>%
-#     filter(variable %in% c("Inc22"))%>%filter(year >= 2010& year <= 2050) %>%
-#     group_by(variable) %>%
-#     return(df1_annual)
-#   
-# }
-# 
-# 
-# 
-# 
-# 
-# 
-# 
-# 
-# 
-# # Function to run the base model
-# run_scenario35 <- function(params) {
-#   model <- function(times, x, parms) {
-#     with(as.list(c(x, parms)), {
-#       # Seasonal SMC modifier
-#       #browser()
-#       tau_a=tau_atacora$Value4
-#       tau_t=tau_atacora$Time
-#       itn_usage= itn_atacora$Userate
-#       rho_a=rho_atacora$Value
-#       rho_t=rho_atacora$Time
-#       itn_cov = itn_atacora$Value1 
-#       itn_t =itn_atacora$Time
-#       irs_cov = irs_atacora$Value1 
-#       pseek1=irs_atacora$Value3
-#       irs_t =irs_atacora$Time
-#       irs <- approx(x = irs_t, y = irs_cov, xout = times, rule = 2)$y
-#       nu <- approx(x = tau_t, y = tau_a, xout = times, rule = 2)$y
-#       rho1 <- approx(x = rho_t, y = rho_a, xout = times, rule = 2)$y
-#       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
-#       itn_usage_2 <- approx(x = itn_t, y = itn_usage, xout = times, rule = 2)$y
-#       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-#       
-#       
-#       if (times>5840){
-#         prop_iptp=prop_iptp
-#       }
-#       else
-#       {
-#         prop_iptp=0
-#       }
-#       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-#       
-#       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#         S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#         E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#         E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#         E_adult3 + A_adult3 + R_adult3 +
-#         P_iptp0+P_iptp1+P_iptp2+P_iptp3
-#       
-#       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-#       #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       
-#       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       
-#       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
-#       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
-#       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
-#       dC_under2 = omega * (1 - p_a4) *(1-pseek)* E_under2 -gamma*C_under2-alpha2*C_under2-mu_h*C_under2-nu*C_under2+epsilon*Sev_under2
-#       dCt_under2=omega * (1 - p_a4) *pseek* E_under2 - tau * Ct_under2-alpha2*Ct_under2-mu_h*Ct_under2
-#       dSev_under2=nu*C_under2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_under2-alpha2*Sev_under2
-#       dH_under2=tau_sev*Sev_under2 - (r_sev+ mu_sev2 + mu_h)*H_under2-alpha2*H_under2
-#       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
-#       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
-#       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-#       # Children from two to five
-#       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
-#       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
-#       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
-#       dC_25 = omega1 * (1 - p_a) *(1-pseek)* E_25-gamma1*C_25-alpha1*C_25-mu_h*C_25+alpha2*C_under2+epsilon1*Sev_25-nu*C_25
-#       dCt_25=omega1 * (1 - p_a) *pseek* E_25 - tau * Ct_25-alpha1*Ct_25-mu_h*Ct_25+alpha2*Ct_under2
-#       dSev_25=nu*C_25 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_25-alpha1*Sev_25+alpha2*Sev_under2
-#       dH_25=tau_sev*Sev_25 - (r_sev1+ mu_sev2 + mu_h)*H_25-alpha1*H_25+alpha2*H_under2
-#       dT_25 = tau * Ct_25-r*T_25-alpha1*T_25-mu_h*T_25+alpha2*T_under2
-#       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
-#       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
-#       
-#       # Children from five to ten
-#       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
-#       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
-#       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
-#       dC_510 = omega1 * (1 - p_a) *(1-pseek)* E_510 -gamma1*C_510-alpha*C_510-mu_h*C_510+alpha1*C_25+epsilon1*Sev_510-nu*C_510
-#       dCt_510=omega1 * (1 - p_a) *pseek* E_510 - tau * Ct_510-alpha*Ct_510-mu_h*Ct_510+alpha1*Ct_25
-#       dSev_510=nu*C_510 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_510-alpha*Sev_510+alpha1*Sev_25
-#       dH_510=tau_sev*Sev_510 - (r_sev1+ mu_sev2 + mu_h)*H_510-alpha*H_510+alpha1*H_under2
-#       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
-#       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
-#       
-#       # Adults dynamics
-#       # Adult.
-#       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
-#       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
-#       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
-#       dC_adult <- omega * (1 - Pa0) *(1-pseek)* E_adult -gamma*C_adult-mu_h*C_adult+alpha*C_510+epsilon*Sev_adult-nu*C_adult
-#       dCt_adult=omega * (1 - p_a) *pseek* E_adult - tau * Ct_adult-mu_h*Ct_adult+alpha*Ct_under2
-#       dSev_adult=nu*C_adult - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult+alpha*Sev_under2
-#       dH_adult=tau_sev*Sev_adult - (r_sev+ mu_sev2 + mu_h)*H_adult+alpha*H_under2
-#       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
-#       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
-#       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-#       # Adult1
-#       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
-#       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
-#       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
-#       dCt_adult1=omega * (1 - p_a) *pseek* E_adult1 - tau * Ct_adult1-mu_h*Ct_adult1
-#       dSev_adult1=nu*C_adult1 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult1
-#       dH_adult1=tau_sev*Sev_adult1 - (r_sev+ mu_sev2 + mu_h)*H_adult1
-#       dT_adult1 <- tau * Ct_adult1 - r * T_adult1-mu_h*T_adult1
-#       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
-#       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
-#       
-#       # Adult2
-#       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
-#       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
-#       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
-#       dCt_adult2=omega * (1 - p_a) *pseek* E_adult2 - tau * Ct_adult2-mu_h*Ct_adult2
-#       dSev_adult2=nu*C_adult2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult2
-#       dH_adult2=tau_sev*Sev_adult2 - (r_sev+ mu_sev2 + mu_h)*H_adult2
-#       dT_adult2 <- tau * Ct_adult2 - r * T_adult2-mu_h*T_adult2
-#       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
-#       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
-#       
-#       # Adult3
-#       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
-#       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
-#       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
-#       dP_iptp3=r_iptp*prop_iptp*prop_pregnant*(R_adult2+E_adult3+A_adult3+R_adult3)-mu_h*P_iptp3-gamma_iptp*P_iptp3
-#       
-#       dCInc1=omega * (1 - p_a) *pseek* (E_under2+ E_25) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25)
-#       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
-#       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
-#       
-#       # Return the rates of change
-#       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
-#              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
-#              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
-#              dS_adult, dE_adult, dA_adult, dC_adult, dCt_adult, dSev_adult, dH_adult, dT_adult, dR_adult,dP_iptp0,
-#              dE_adult1, dA_adult1, dC_adult1,dCt_adult1, dSev_adult1, dH_adult1, dT_adult1, dR_adult1,dP_iptp1,
-#              dE_adult2, dA_adult2, dC_adult2, dCt_adult2, dSev_adult2, dH_adult2, dT_adult2, dR_adult2,dP_iptp2,
-#              dE_adult3, dA_adult3, dR_adult3,dP_iptp3,
-#              dCInc1, dCInc2,dIncidence))
-#       
-#     })
-#   }
-#   # For example, use parameters in your differential equations
-#   # Return the results (e.g., infection prevalence over time)
-#   # Solving the system of equations
-#   output <- ode(y = state, times = times, func = model, parms = params)
-#   
-#   # Convert output to data frame for easy handling
-#   output_df <- as.data.frame(output)
-#   
-#   # Convert time from days to years and add to the start year
-#   output_df <- output_df %>%
-#     mutate(year = start_year + (time / 365))
-#   
-#   
-#   
-#   # df1<-as_tibble(as.data.frame(output_df)) %>% 
-#   #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#   #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#   #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#   #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#   #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#   #            E_adult3 + A_adult3 + R_adult3 +
-#   #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#   #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-#   #   pivot_longer(names_to = "variable", cols = !1)
-#   
-#   # Agréger les données en années
-#   output_df_annual <- output_df %>%
-#     group_by(year = floor(start_year + (time / 365))) %>%
-#     summarize(across(-time, mean))
-#   # Tracer les données agrégées
-#   output_df_annual %>%
-#     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
-#     ggplot(aes(x = year, y = value, color = variable)) +
-#     geom_line() +
-#     facet_wrap(~ variable, scales = "free") +
-#     theme_minimal() +
-#     labs(title = "SEIR model (aggregated by year)", x = "Year", y = "Population")
-#   
-#   df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>% 
-#     mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#              S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#              S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#              S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#              E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#              E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#              E_adult3 + A_adult3 + R_adult3 +
-#              P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#                                                                                                                     S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
-#            IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
-#     pivot_longer(names_to = "variable", cols = !1)
-#   
-#   
-#   
-#   # df1<-df1 %>%
-#   #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-#   #   group_by(variable) %>%
-#   #   return(df1)
-#   
-#   df1_annual<-df1_annual %>%
-#     filter(variable %in% c("Inc22"))%>%filter(year >= 2010& year <= 2050) %>%
-#     group_by(variable) %>%
-#     return(df1_annual)
-# }
-# 
-# 
-# 
-# # Function to run the base model
-# run_scenario45 <- function(params) {
-#   model <- function(times, x, parms) {
-#     with(as.list(c(x, parms)), {
-#       # Seasonal SMC modifier
-#       #browser()
-#       tau_a=tau_atacora$Value4
-#       tau_t=tau_atacora$Time
-#       itn_usage= itn_atacora$Userate
-#       rho_a=rho_atacora$Value
-#       rho_t=rho_atacora$Time
-#       itn_cov = itn_atacora$Value1 
-#       itn_t =itn_atacora$Time
-#       irs_cov = irs_atacora$Value1 
-#       pseek1=irs_atacora$Value3
-#       irs_t =irs_atacora$Time
-#       irs <- approx(x = irs_t, y = irs_cov, xout = times, rule = 2)$y
-#       nu <- approx(x = tau_t, y = tau_a, xout = times, rule = 2)$y
-#       rho1 <- approx(x = rho_t, y = rho_a, xout = times, rule = 2)$y
-#       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
-#       itn_usage_2 <- approx(x = itn_t, y = itn_usage, xout = times, rule = 2)$y
-#       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-#       
-#       
-#       if (times>5840){
-#         prop_iptp=prop_iptp
-#       }
-#       else
-#       {
-#         prop_iptp=0
-#       }
-#       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-#       
-#       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#         S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#         E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#         E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#         E_adult3 + A_adult3 + R_adult3 +
-#         P_iptp0+P_iptp1+P_iptp2+P_iptp3
-#       
-#       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-#       #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       
-#       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       
-#       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
-#       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
-#       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
-#       dC_under2 = omega * (1 - p_a4) *(1-pseek)* E_under2 -gamma*C_under2-alpha2*C_under2-mu_h*C_under2-nu*C_under2+epsilon*Sev_under2
-#       dCt_under2=omega * (1 - p_a4) *pseek* E_under2 - tau * Ct_under2-alpha2*Ct_under2-mu_h*Ct_under2
-#       dSev_under2=nu*C_under2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_under2-alpha2*Sev_under2
-#       dH_under2=tau_sev*Sev_under2 - (r_sev+ mu_sev2 + mu_h)*H_under2-alpha2*H_under2
-#       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
-#       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
-#       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-#       # Children from two to five
-#       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
-#       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
-#       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
-#       dC_25 = omega1 * (1 - p_a) *(1-pseek)* E_25-gamma1*C_25-alpha1*C_25-mu_h*C_25+alpha2*C_under2+epsilon1*Sev_25-nu*C_25
-#       dCt_25=omega1 * (1 - p_a) *pseek* E_25 - tau * Ct_25-alpha1*Ct_25-mu_h*Ct_25+alpha2*Ct_under2
-#       dSev_25=nu*C_25 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_25-alpha1*Sev_25+alpha2*Sev_under2
-#       dH_25=tau_sev*Sev_25 - (r_sev1+ mu_sev2 + mu_h)*H_25-alpha1*H_25+alpha2*H_under2
-#       dT_25 = tau * Ct_25-r*T_25-alpha1*T_25-mu_h*T_25+alpha2*T_under2
-#       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
-#       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
-#       
-#       # Children from five to ten
-#       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
-#       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
-#       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
-#       dC_510 = omega1 * (1 - p_a) *(1-pseek)* E_510 -gamma1*C_510-alpha*C_510-mu_h*C_510+alpha1*C_25+epsilon1*Sev_510-nu*C_510
-#       dCt_510=omega1 * (1 - p_a) *pseek* E_510 - tau * Ct_510-alpha*Ct_510-mu_h*Ct_510+alpha1*Ct_25
-#       dSev_510=nu*C_510 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_510-alpha*Sev_510+alpha1*Sev_25
-#       dH_510=tau_sev*Sev_510 - (r_sev1+ mu_sev2 + mu_h)*H_510-alpha*H_510+alpha1*H_under2
-#       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
-#       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
-#       
-#       # Adults dynamics
-#       # Adult.
-#       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
-#       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
-#       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
-#       dC_adult <- omega * (1 - Pa0) *(1-pseek)* E_adult -gamma*C_adult-mu_h*C_adult+alpha*C_510+epsilon*Sev_adult-nu*C_adult
-#       dCt_adult=omega * (1 - p_a) *pseek* E_adult - tau * Ct_adult-mu_h*Ct_adult+alpha*Ct_under2
-#       dSev_adult=nu*C_adult - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult+alpha*Sev_under2
-#       dH_adult=tau_sev*Sev_adult - (r_sev+ mu_sev2 + mu_h)*H_adult+alpha*H_under2
-#       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
-#       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
-#       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-#       # Adult1
-#       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
-#       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
-#       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
-#       dCt_adult1=omega * (1 - p_a) *pseek* E_adult1 - tau * Ct_adult1-mu_h*Ct_adult1
-#       dSev_adult1=nu*C_adult1 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult1
-#       dH_adult1=tau_sev*Sev_adult1 - (r_sev+ mu_sev2 + mu_h)*H_adult1
-#       dT_adult1 <- tau * Ct_adult1 - r * T_adult1-mu_h*T_adult1
-#       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
-#       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
-#       
-#       # Adult2
-#       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
-#       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
-#       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
-#       dCt_adult2=omega * (1 - p_a) *pseek* E_adult2 - tau * Ct_adult2-mu_h*Ct_adult2
-#       dSev_adult2=nu*C_adult2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult2
-#       dH_adult2=tau_sev*Sev_adult2 - (r_sev+ mu_sev2 + mu_h)*H_adult2
-#       dT_adult2 <- tau * Ct_adult2 - r * T_adult2-mu_h*T_adult2
-#       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
-#       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
-#       
-#       # Adult3
-#       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
-#       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
-#       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
-#       dP_iptp3=r_iptp*prop_iptp*prop_pregnant*(R_adult2+E_adult3+A_adult3+R_adult3)-mu_h*P_iptp3-gamma_iptp*P_iptp3
-#       
-#       dCInc1=omega * (1 - p_a) *pseek* (E_under2+ E_25) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25)
-#       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
-#       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
-#       
-#       # Return the rates of change
-#       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
-#              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
-#              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
-#              dS_adult, dE_adult, dA_adult, dC_adult, dCt_adult, dSev_adult, dH_adult, dT_adult, dR_adult,dP_iptp0,
-#              dE_adult1, dA_adult1, dC_adult1,dCt_adult1, dSev_adult1, dH_adult1, dT_adult1, dR_adult1,dP_iptp1,
-#              dE_adult2, dA_adult2, dC_adult2, dCt_adult2, dSev_adult2, dH_adult2, dT_adult2, dR_adult2,dP_iptp2,
-#              dE_adult3, dA_adult3, dR_adult3,dP_iptp3,
-#              dCInc1, dCInc2,dIncidence))
-#       
-#     })
-#   }
-#   # For example, use parameters in your differential equations
-#   # Return the results (e.g., infection prevalence over time)
-#   # Solving the system of equations
-#   output <- ode(y = state, times = times, func = model, parms = params)
-#   
-#   # Convert output to data frame for easy handling
-#   output_df <- as.data.frame(output)
-#   
-#   # Convert time from days to years and add to the start year
-#   output_df <- output_df %>%
-#     mutate(year = start_year + (time / 365))
-#   
-#   
-#   
-#   # df1<-as_tibble(as.data.frame(output_df)) %>% 
-#   #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#   #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#   #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#   #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#   #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#   #            E_adult3 + A_adult3 + R_adult3 +
-#   #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#   #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-#   #   pivot_longer(names_to = "variable", cols = !1)
-#   
-#   # Agréger les données en années
-#   output_df_annual <- output_df %>%
-#     group_by(year = floor(start_year + (time / 365))) %>%
-#     summarize(across(-time, mean))
-#   # Tracer les données agrégées
-#   output_df_annual %>%
-#     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
-#     ggplot(aes(x = year, y = value, color = variable)) +
-#     geom_line() +
-#     facet_wrap(~ variable, scales = "free") +
-#     theme_minimal() +
-#     labs(title = "SEIR model (aggregated by year)", x = "Year", y = "Population")
-#   
-#   df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>% 
-#     mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#              S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#              S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#              S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#              E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#              E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#              E_adult3 + A_adult3 + R_adult3 +
-#              P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#                                                                                                                     S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
-#            IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
-#     pivot_longer(names_to = "variable", cols = !1)
-#   
-#   
-#   
-#   # df1<-df1 %>%
-#   #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-#   #   group_by(variable) %>%
-#   #   return(df1)
-#   
-#   df1_annual<-df1_annual %>%
-#     filter(variable %in% c("Inc22"))%>%filter(year >= 2010& year <= 2050) %>%
-#     group_by(variable) %>%
-#     return(df1_annual)
-# }
-# 
-# 
-# 
-# 
-# 
-# 
 
-# Function to run the base model
 run_scenario55 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
-      #browser()
       day_2025 = 12410  # 2025 in days
       day_2026 = 12775  # 2026 in days
       day_2027 = 13140  # 2027 in days
@@ -13767,7 +11222,6 @@ run_scenario55 <- function(params) {
         }
       
      
-        # Adjust ITN coverage
         if (times >= day_2025 & times < day_2026) {
           itn = 0.7 
           prop_smc = 0.7
@@ -13827,7 +11281,6 @@ run_scenario55 <- function(params) {
         P_iptp0+P_iptp1+P_iptp2+P_iptp3
       
       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-      #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -13843,7 +11296,6 @@ run_scenario55 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -13855,7 +11307,6 @@ run_scenario55 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -13866,8 +11317,6 @@ run_scenario55 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -13878,7 +11327,6 @@ run_scenario55 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -13889,7 +11337,6 @@ run_scenario55 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -13900,7 +11347,6 @@ run_scenario55 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -13910,7 +11356,6 @@ run_scenario55 <- function(params) {
       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -13922,38 +11367,19 @@ run_scenario55 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
   
   
-  # df1<-as_tibble(as.data.frame(output_df)) %>% 
-  #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-  #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-  #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-  #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-  #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-  #            E_adult3 + A_adult3 + R_adult3 +
-  #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-  #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-  #   pivot_longer(names_to = "variable", cols = !1)
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
-  # Tracer les données agrégées
   output_df_annual %>%
     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
     ggplot(aes(x = year, y = value, color = variable)) +
@@ -13978,10 +11404,6 @@ run_scenario55 <- function(params) {
   
   
   
-  # df1<-df1 %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-  #   group_by(variable) %>%
-  #   return(df1)
   
   df1_annual<-df1_annual %>%
     filter(variable %in% c("Inc22"))%>%filter(year >= 2010& year <= 2050) %>%
@@ -13993,12 +11415,10 @@ run_scenario55 <- function(params) {
 
 
 
-# Function to run the base model
+# Run the reference case used to measure changes under the intervention scenarios.
 run_baseline5 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value3
       tau_t=tau_atacora$Time
       itn_usage= itn_atacora$Userate
@@ -14036,7 +11456,6 @@ run_baseline5 <- function(params) {
         P_iptp0+P_iptp1+P_iptp2+P_iptp3
       
       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-      #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -14052,7 +11471,6 @@ run_baseline5 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -14064,7 +11482,6 @@ run_baseline5 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -14075,8 +11492,6 @@ run_baseline5 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -14087,7 +11502,6 @@ run_baseline5 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -14098,7 +11512,6 @@ run_baseline5 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -14109,7 +11522,6 @@ run_baseline5 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -14119,7 +11531,6 @@ run_baseline5 <- function(params) {
       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -14131,38 +11542,19 @@ run_baseline5 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
   
   
-  # df1<-as_tibble(as.data.frame(output_df)) %>% 
-  #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-  #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-  #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-  #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-  #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-  #            E_adult3 + A_adult3 + R_adult3 +
-  #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-  #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-  #   pivot_longer(names_to = "variable", cols = !1)
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
-  # Tracer les données agrégées
   output_df_annual %>%
     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
     ggplot(aes(x = year, y = value, color = variable)) +
@@ -14187,10 +11579,6 @@ run_baseline5 <- function(params) {
   
   
   
-  # df1<-df1 %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-  #   group_by(variable) %>%
-  #   return(df1)
   
   df1_annual<-df1_annual %>%
     filter(variable %in% c("Inc22"))%>%filter(year >= 2010& year <= 2050) %>%
@@ -14201,67 +11589,37 @@ run_baseline5 <- function(params) {
 
 
 
-# Combine results into a data frame for plotting
 results_df1 <- data.frame(
   Time = run_baseline5(parameters)$year,  # Assuming year is in the Time results
   Baseline = run_baseline5(parameters)$value,
   Scenario_1 = run_scenario15(parameters)$value,
-  #Scenario_2 = run_scenario25(parameters)$value,
-  #Scenario_3 = run_scenario35(parameters)$value,
-  #Scenario_4 = run_scenario45(parameters)$value,
   Scenario_5 = run_scenario55(parameters)$value,
-  # Example uncertainty ranges (adjust based on your data)
   Baseline_Lower = run_baseline5(parameters)$value * 0.90,  # 5% lower
   Baseline_Upper = run_baseline5(parameters)$value * 1.10,  # 5% upper
   Scenario_1_Lower = run_scenario15(parameters)$value * 0.90,
   Scenario_1_Upper = run_scenario15(parameters)$value * 1.10,
-  # Scenario_2_Lower = run_scenario25(parameters)$value * 0.90,
-  # Scenario_2_Upper = run_scenario25(parameters)$value * 1.10,
-  #Scenario_3_Lower = run_scenario35(parameters)$value * 0.90,
-  #Scenario_3_Upper = run_scenario35(parameters)$value * 1.10,
-  #Scenario_4_Lower = run_scenario45(parameters)$value * 0.90,
-  #Scenario_4_Upper = run_scenario45(parameters)$value * 1.10,
   Scenario_5_Lower = run_scenario55(parameters)$value * 0.90,
   Scenario_5_Upper = run_scenario55(parameters)$value * 1.10
 )
-# Filter scenarios after 2025
 scenario1_after2025 <- results_df1 %>% filter(Time >= 2010)
-#scenario2_after2025 <- results_df1 %>% filter(Time >= 2020)
-#scenario3_after2025 <- results_df1 %>% filter(Time >= 2020)
-#scenario4_after2025 <- results_df1 %>% filter(Time >= 2020)
 scenario5_after2025 <- results_df1 %>% filter(Time >= 2010)
-# Create the plot for Inc2 values with custom colors and shading
 ggplot(results_df1, aes(x = Time)) +
   
-  # Baseline ribbon
   geom_ribbon(aes(ymin = Baseline_Lower, ymax = Baseline_Upper, fill = "Baseline"), alpha = 0.2, show.legend = FALSE) +
   
-  # Scenario ribbons (after 2025 only)
   geom_ribbon(data = scenario1_after2025, aes(ymin = Scenario_1_Lower, ymax = Scenario_1_Upper, fill = "Scenario 1: ITN+ACT"), alpha = 0.2, show.legend = FALSE) +
-  #geom_ribbon(data = scenario2_after2025, aes(ymin = Scenario_2_Lower, ymax = Scenario_2_Upper, fill = "Scenario 2: ITN+IPTp"), alpha = 0.2, show.legend = FALSE) +
-  #geom_ribbon(data = scenario3_after2025, aes(ymin = Scenario_3_Lower, ymax = Scenario_3_Upper, fill = "Scenario 3: ITN+SMC"), alpha = 0.2, show.legend = FALSE) +
-  #geom_ribbon(data = scenario4_after2025, aes(ymin = Scenario_4_Lower, ymax = Scenario_4_Upper, fill = "Scenario 4: IRS"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(data = scenario5_after2025, aes(ymin = Scenario_5_Lower, ymax = Scenario_5_Upper, fill = "Scenario 4: ITN+ACT+SMC+IPTp+IRS"), alpha = 0.2, show.legend = FALSE) +
   
-  # Lines
   geom_line(aes(y = Baseline, color = "Baseline"), linewidth = 0.7) +
   geom_line(data = scenario1_after2025, aes(y = Scenario_1, color = "Scenario 1: ITN+ACT"), linewidth = 0.7) +
-  #geom_line(data = scenario2_after2025, aes(y = Scenario_2, color = "Scenario 2: ITN"), linewidth = 0.7) +
-  #geom_line(data = scenario3_after2025, aes(y = Scenario_3, color = "Scenario 3: ITN+SMC"), linewidth = 0.7) +
-  #geom_line(data = scenario4_after2025, aes(y = Scenario_4, color = "Scenario 4: IRS"), linewidth = 0.7) +
   geom_line(data = scenario5_after2025, aes(y = Scenario_5, color = "Scenario 4: ITN+ACT+IPTp+IRS"), linewidth = 0.7) +
   
   geom_point(aes(y = Baseline, color = "Baseline"), size = 1.5) +
   geom_point(data = scenario1_after2025, aes(y = Scenario_1, color = "Scenario 1: ITN+ACT"), size = 1.5) +
-  #geom_point(data = scenario2_after2025, aes(y = Scenario_2, color = "Scenario 2: ITN"), size = 1.5) +
-  #geom_point(data = scenario3_after2025, aes(y = Scenario_3, color = "Scenario 3: ITN+SMC"), size = 1.5) +
-  #geom_point(data = scenario4_after2025, aes(y = Scenario_4, color = "Scenario 4: IRS"), size = 1.5) +
   geom_point(data = scenario5_after2025, aes(y = Scenario_5, color = "Scenario 4: ITN+ACT+IPTp+IRS"), size = 1.5) +
-  # Observed data
   geom_point(data = observed5, aes(x = year, y = incidence, colour = "Observed incidence"), size = 2) +
   geom_line(data = observed5, aes(x = year, y = incidence, colour = "Observed incidence"), size = 1) +
   
-  # Labels and styling
   labs(
     title = "Malaria Incidence Rate (Estimate of reported treated cases): Baseline vs Scenarios in Atacora Region",
     x = "Time (years)",
@@ -14272,18 +11630,12 @@ ggplot(results_df1, aes(x = Time)) +
   scale_color_manual(values = c(
     "Baseline" = "#1f77b4",
     "Scenario 1: ITN+ACT" = "#ff7f0e",
-    #"Scenario 2: ITN" = "#2ca02c",
-    #"Scenario 3: ITN+SMC" = "#d62728",
-    #"Scenario 4: IRS" = "purple",
     "Scenario 4: ITN+ACT+IPTp+IRS" = "#8c564b",
     "Observed incidence" = "black"
   )) +
   scale_fill_manual(values = c(
     "Baseline" = "#1f77b4",
     "Scenario 1: ITN+ACT" = "#ff7f0e",
-    #"Scenario 2: ITN" = "#2ca02c",
-    #"Scenario 3: ITN+SMC" = "#d62728",
-    #"Scenario 4: IRS" = "purple",
     "Scenario 4: ITN+ACT+IPTp+IRS" = "#8c564b"
   )) +
   theme_minimal() +
@@ -14311,9 +11663,6 @@ library(scales)
 
 p_atacora <- ggplot(results_df1, aes(x = Time)) +
   
-  #----------------------------------------------------------
-# 95% uncertainty intervals
-#----------------------------------------------------------
 
 geom_ribbon(
   aes(
@@ -14352,9 +11701,6 @@ geom_ribbon(
     show.legend = FALSE
   ) +
   
-  #----------------------------------------------------------
-# Model trajectories
-#----------------------------------------------------------
 
 geom_line(
   aes(
@@ -14384,9 +11730,6 @@ geom_line(
     linewidth = 1.2
   ) +
   
-  #----------------------------------------------------------
-# Annual model estimates
-#----------------------------------------------------------
 
 geom_point(
   aes(
@@ -14416,9 +11759,6 @@ geom_point(
     size = 2.6
   ) +
   
-  #----------------------------------------------------------
-# Observed incidence
-#----------------------------------------------------------
 
 geom_line(
   data = observed5,
@@ -14440,9 +11780,6 @@ geom_line(
     size = 3
   ) +
   
-  #----------------------------------------------------------
-# Labels
-#----------------------------------------------------------
 
 labs(
   x = "Year",
@@ -14451,9 +11788,6 @@ labs(
   fill = NULL
 ) +
   
-  #----------------------------------------------------------
-# Colours
-#----------------------------------------------------------
 
 scale_colour_manual(
   values = c(
@@ -14478,9 +11812,6 @@ scale_colour_manual(
     )
   ) +
   
-  #----------------------------------------------------------
-# Axes
-#----------------------------------------------------------
 
 scale_y_continuous(
   limits = c(0, NA),
@@ -14496,9 +11827,6 @@ scale_y_continuous(
     expand = expansion(mult = c(0.01, 0.01))
   ) +
   
-  #----------------------------------------------------------
-# Legend
-#----------------------------------------------------------
 
 guides(
   colour = guide_legend(
@@ -14512,9 +11840,6 @@ guides(
   fill = "none"
 ) +
   
-  #----------------------------------------------------------
-# PLOS ONE theme
-#----------------------------------------------------------
 
 theme_classic(base_size = 12) +
   
@@ -14598,23 +11923,22 @@ ggsave(
 )
 
 # ---- atacoraallclinical.R ----
-# Load necessary library
+# Compare the clinical case series across age groups under the intervention scenarios.
 library(deSolve)
 library(readxl)
 library(tidyverse)
 library(readxl)
+# Read the Atacora net coverage input. The other intervention inputs are read where they are used.
 itn_atacora <- read_excel("itn-atacora.xlsx")
 tau_atacora <- read_excel("tau_atacora.xlsx")
 rho_atacora <- read_excel("rho_atacora.xlsx")
 itn1_atacora <- read_excel("itn1_atacora.xlsx")
 
-# Parameters of the model
+# Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
   mu_h=0.0000205,
   mu_b=0.0000947,
-  #mu_b=0.000947,
   rho=1/30,
-  #rho1=0.2,
   rho_0 = 1/30,
   rho_1 = 1/180,
   rho_2 = 1/(1*365),
@@ -14660,8 +11984,6 @@ parameters <- c(
   delta = 0.01,
   delta1=0.01,
   mu_m = 1/15,
-  #nu=1/(3.5),
-  #pseek=0.5,
   epsilon=1/20,
   epsilon1=1/10,
   tau_sev=1/10,
@@ -14681,7 +12003,7 @@ parameters <- c(
 
 
 
-# Initial state variables
+# Set the initial sizes of the human and mosquito compartments before solving the model.
 state <- c(
   S_under2 = 46573.07, E_under2 = 10000, A_under2 = 10000, C_under2 = 5000,Ct_under2=5000, Sev_under2=0, H_under2=0, T_under2 = 10000, R_under2 = 10000,P_smc2=0,
   S_25=46573.07, E_25=10000,  A_25=10000,  C_25=5000,Ct_25=5000,Sev_25=0, H_25=0,  T_25=10000,  R_25=10000, P_smc25=0,
@@ -14690,7 +12012,7 @@ state <- c(
   E_adult1 = 0, A_adult1 = 10000, C_adult1 = 50000, Ct_adult1=50000, Sev_adult1=0, H_adult1=0, T_adult1 = 0, R_adult1 = 0,P_iptp1=0,
   E_adult2 = 0, A_adult2 = 10000, C_adult2 = 100000, Ct_adult2=50000, Sev_adult2=0,H_adult2=0,T_adult2 = 0, R_adult2 = 0,P_iptp2=0,
   E_adult3 = 0, A_adult3 = 10000, R_adult3 = 0,P_iptp3=0,CInc1=0, CInc2=0, Incidence=0)
-# Define a function that applies SMC only during July to October
+# Turn seasonal malaria chemoprevention on only during the scheduled part of the year.
 smc_season <- function(times) {
   month <- (times %% 365) %/% 30.5 + 1 # Convert time to month (approx)
   if (month >= 7 & month <= 10) {
@@ -14699,12 +12021,11 @@ smc_season <- function(times) {
     return(0) # SMC is inactive
   }
 }
+# Read the indoor residual spraying coverage for Atacora.
 irs_atacora <- read_excel("irs_atacora.xlsx")
-# Model equations
+# Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
-    # Seasonal SMC modifier
-    #browser()
     tau_a=tau_atacora$Value3
     tau_t=tau_atacora$Time
     itn_usage= itn_atacora$Userate
@@ -14742,7 +12063,6 @@ model <- function(times, x, parms) {
       P_iptp0+P_iptp1+P_iptp2+P_iptp3
     
     Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-    #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
     seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
     
     lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -14758,7 +12078,6 @@ model <- function(times, x, parms) {
     dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
     dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
     dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-    # Children from two to five
     dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
     dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
     dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -14770,7 +12089,6 @@ model <- function(times, x, parms) {
     dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
     dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
     
-    # Children from five to ten
     dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
     dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
     dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -14781,8 +12099,6 @@ model <- function(times, x, parms) {
     dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
     dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
     
-    # Adults dynamics
-    # Adult.
     dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
     dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
     dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -14793,7 +12109,6 @@ model <- function(times, x, parms) {
     dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
     dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
     dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-    # Adult1
     dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
     dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
     dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -14804,7 +12119,6 @@ model <- function(times, x, parms) {
     dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
     dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
     
-    # Adult2
     dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
     dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
     dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -14815,7 +12129,6 @@ model <- function(times, x, parms) {
     dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
     dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
     
-    # Adult3
     dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
     dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
     dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -14825,7 +12138,6 @@ model <- function(times, x, parms) {
     dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
     dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
     
-    # Return the rates of change
     list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
            dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
            dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -14837,19 +12149,16 @@ model <- function(times, x, parms) {
     
   })
 }
-# Define the starting year
 start_year <- 1991
 
-# Time frame
+# Set the daily solver grid. The output is grouped by year later for comparison with the observations.
 times <- seq(1, 21900, by = 1)  
 
-# Solving the system of equations
+# Solve the model from the initial state using the parameters for this run.
 output <- ode(y = state, times = times, func = model, parms = parameters)
 
-# Convert output to data frame for easy handling
 output_df <- as.data.frame(output)
 
-# Convert time from days to years and add to the start year
 output_df <- output_df %>%
   mutate(year = start_year + (time / 365))
 
@@ -14877,7 +12186,6 @@ df1<-as_tibble(as.data.frame(output_df)) %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc1")) %>% 
   group_by(variable) %>% 
@@ -14889,7 +12197,6 @@ df1 %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc2")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -14898,7 +12205,6 @@ df1 %>%
   theme_minimal() +
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc22")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -14909,7 +12215,6 @@ df1 %>%
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
 
 
-#Population check
 df1 %>% 
   filter(variable %in% c("P")) %>% 
   ggplot()+
@@ -14919,11 +12224,9 @@ df1 %>%
   ylim(0, 120000000)
 
 
-# Agréger les données en années
 output_df_annual <- output_df %>%
   group_by(year = floor(start_year + (time / 365))) %>%
   summarize(across(-time, mean))
-# Tracer les données agrégées
 output_df_annual %>%
   pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
   ggplot(aes(x = year, y = value, color = variable)) +
@@ -14942,12 +12245,12 @@ df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>%
            E_adult3 + A_adult3 + R_adult3 +
            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
                                                                                                                   S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
+         # Take differences of the cumulative counters to get new events per time step. Start the series at zero.
          Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
          IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
   pivot_longer(names_to = "variable", cols = !1)
 
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate1")) %>% 
   group_by(variable) %>% 
@@ -14958,7 +12261,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence1",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Inc22")) %>% 
   group_by(variable) %>% 
@@ -14969,7 +12271,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence22",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate2")) %>% 
   group_by(variable) %>% 
@@ -14980,7 +12281,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence2", x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Prevalence")) %>% 
   group_by(variable) %>% 
@@ -14991,6 +12291,7 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria prevalence", x=("year"), y =("new infections"))
 
+# Read the observed prevalence series used in the comparison plots.
 prevalence_atacora<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
@@ -14998,6 +12299,7 @@ clinic1_2019_2022<-clinic1[10:13]
 observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
+# Read the observed case data from the Atacora worksheet.
 clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
 clinic_2010_2018 <- clinic[1:9]
@@ -15035,21 +12337,15 @@ df1_annual %>%
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data, and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -15058,20 +12354,15 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -15080,7 +12371,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -15096,17 +12386,14 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -15115,20 +12402,15 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged1_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -15137,7 +12419,6 @@ ggplot(merged1_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -15167,22 +12448,16 @@ ggplot(merged1_data, aes(x = year)) +
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Prevalence, and 'year' is present in both datasets.
-# Ensure observed4 contains 'year' and 'clinic1' (observed prevalence data).
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -15191,12 +12466,9 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged1_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged1_data %>% filter(year <= 2018), size = 1
@@ -15214,11 +12486,9 @@ ggplot(merged1_data, aes(x = year)) +
     data = merged1_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged1_data %>% filter(year <= 2018),
     aes(
@@ -15227,7 +12497,6 @@ ggplot(merged1_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged1_data %>% filter(year >= 2018),
     aes(
@@ -15237,7 +12506,6 @@ ggplot(merged1_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -15261,22 +12529,16 @@ ggplot(merged1_data, aes(x = year)) +
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Incidence (Inc22), and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed incidence data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -15285,12 +12547,9 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged_data %>% filter(year <= 2018), size = 1
@@ -15308,11 +12567,9 @@ ggplot(merged_data, aes(x = year)) +
     data = merged_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year <= 2018),
     aes(
@@ -15321,7 +12578,6 @@ ggplot(merged_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year >= 2018),
     aes(
@@ -15331,7 +12587,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -15368,223 +12623,13 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# 
-# 
-# # Function to run the base model
-# run_scenario15 <- function(params) {
-#   model <- function(times, x, parms) {
-#     with(as.list(c(x, parms)), {
-#       # Seasonal SMC modifier
-#       #browser()
-#       tau_a=tau_atacora$Value4
-#       tau_t=tau_atacora$Time
-#       itn_usage= itn_atacora$Userate
-#       rho_a=rho_atacora$Value
-#       rho_t=rho_atacora$Time
-#       itn_cov = itn_atacora$Value1 
-#       itn_t =itn_atacora$Time
-#       irs_cov = irs_atacora$Value1 
-#       pseek1=irs_atacora$Value3
-#       irs_t =irs_atacora$Time
-#       irs <- approx(x = irs_t, y = irs_cov, xout = times, rule = 2)$y
-#       nu <- approx(x = tau_t, y = tau_a, xout = times, rule = 2)$y
-#       rho1 <- approx(x = rho_t, y = rho_a, xout = times, rule = 2)$y
-#       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
-#       itn_usage_2 <- approx(x = itn_t, y = itn_usage, xout = times, rule = 2)$y
-#       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-#       
-#       
-#       if (times>5840){
-#         prop_iptp=prop_iptp
-#       }
-#       else
-#       {
-#         prop_iptp=0
-#       }
-#       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-#       
-#       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#         S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#         E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#         E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#         E_adult3 + A_adult3 + R_adult3 +
-#         P_iptp0+P_iptp1+P_iptp2+P_iptp3
-#       
-#       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-#       #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       
-#       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       
-#       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
-#       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
-#       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
-#       dC_under2 = omega * (1 - p_a4) *(1-pseek)* E_under2 -gamma*C_under2-alpha2*C_under2-mu_h*C_under2-nu*C_under2+epsilon*Sev_under2
-#       dCt_under2=omega * (1 - p_a4) *pseek* E_under2 - tau * Ct_under2-alpha2*Ct_under2-mu_h*Ct_under2
-#       dSev_under2=nu*C_under2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_under2-alpha2*Sev_under2
-#       dH_under2=tau_sev*Sev_under2 - (r_sev+ mu_sev2 + mu_h)*H_under2-alpha2*H_under2
-#       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
-#       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
-#       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-#       # Children from two to five
-#       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
-#       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
-#       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
-#       dC_25 = omega1 * (1 - p_a) *(1-pseek)* E_25-gamma1*C_25-alpha1*C_25-mu_h*C_25+alpha2*C_under2+epsilon1*Sev_25-nu*C_25
-#       dCt_25=omega1 * (1 - p_a) *pseek* E_25 - tau * Ct_25-alpha1*Ct_25-mu_h*Ct_25+alpha2*Ct_under2
-#       dSev_25=nu*C_25 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_25-alpha1*Sev_25+alpha2*Sev_under2
-#       dH_25=tau_sev*Sev_25 - (r_sev1+ mu_sev2 + mu_h)*H_25-alpha1*H_25+alpha2*H_under2
-#       dT_25 = tau * Ct_25-r*T_25-alpha1*T_25-mu_h*T_25+alpha2*T_under2
-#       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
-#       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
-#       
-#       # Children from five to ten
-#       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
-#       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
-#       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
-#       dC_510 = omega1 * (1 - p_a) *(1-pseek)* E_510 -gamma1*C_510-alpha*C_510-mu_h*C_510+alpha1*C_25+epsilon1*Sev_510-nu*C_510
-#       dCt_510=omega1 * (1 - p_a) *pseek* E_510 - tau * Ct_510-alpha*Ct_510-mu_h*Ct_510+alpha1*Ct_25
-#       dSev_510=nu*C_510 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_510-alpha*Sev_510+alpha1*Sev_25
-#       dH_510=tau_sev*Sev_510 - (r_sev1+ mu_sev2 + mu_h)*H_510-alpha*H_510+alpha1*H_under2
-#       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
-#       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
-#       
-#       # Adults dynamics
-#       # Adult.
-#       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
-#       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
-#       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
-#       dC_adult <- omega * (1 - Pa0) *(1-pseek)* E_adult -gamma*C_adult-mu_h*C_adult+alpha*C_510+epsilon*Sev_adult-nu*C_adult
-#       dCt_adult=omega * (1 - p_a) *pseek* E_adult - tau * Ct_adult-mu_h*Ct_adult+alpha*Ct_under2
-#       dSev_adult=nu*C_adult - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult+alpha*Sev_under2
-#       dH_adult=tau_sev*Sev_adult - (r_sev+ mu_sev2 + mu_h)*H_adult+alpha*H_under2
-#       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
-#       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
-#       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-#       # Adult1
-#       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
-#       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
-#       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
-#       dCt_adult1=omega * (1 - p_a) *pseek* E_adult1 - tau * Ct_adult1-mu_h*Ct_adult1
-#       dSev_adult1=nu*C_adult1 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult1
-#       dH_adult1=tau_sev*Sev_adult1 - (r_sev+ mu_sev2 + mu_h)*H_adult1
-#       dT_adult1 <- tau * Ct_adult1 - r * T_adult1-mu_h*T_adult1
-#       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
-#       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
-#       
-#       # Adult2
-#       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
-#       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
-#       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
-#       dCt_adult2=omega * (1 - p_a) *pseek* E_adult2 - tau * Ct_adult2-mu_h*Ct_adult2
-#       dSev_adult2=nu*C_adult2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult2
-#       dH_adult2=tau_sev*Sev_adult2 - (r_sev+ mu_sev2 + mu_h)*H_adult2
-#       dT_adult2 <- tau * Ct_adult2 - r * T_adult2-mu_h*T_adult2
-#       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
-#       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
-#       
-#       # Adult3
-#       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
-#       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
-#       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
-#       dP_iptp3=r_iptp*prop_iptp*prop_pregnant*(R_adult2+E_adult3+A_adult3+R_adult3)-mu_h*P_iptp3-gamma_iptp*P_iptp3
-#       
-#       dCInc1=omega * (1 - p_a) *pseek* (E_under2+ E_25) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25)
-#       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
-#       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
-#       
-#       # Return the rates of change
-#       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
-#              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
-#              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
-#              dS_adult, dE_adult, dA_adult, dC_adult, dCt_adult, dSev_adult, dH_adult, dT_adult, dR_adult,dP_iptp0,
-#              dE_adult1, dA_adult1, dC_adult1,dCt_adult1, dSev_adult1, dH_adult1, dT_adult1, dR_adult1,dP_iptp1,
-#              dE_adult2, dA_adult2, dC_adult2, dCt_adult2, dSev_adult2, dH_adult2, dT_adult2, dR_adult2,dP_iptp2,
-#              dE_adult3, dA_adult3, dR_adult3,dP_iptp3,
-#              dCInc1, dCInc2,dIncidence))
-#       
-#     })
-#   }
-#   # For example, use parameters in your differential equations
-#   # Return the results (e.g., infection prevalence over time)
-#   # Solving the system of equations
-#   output <- ode(y = state, times = times, func = model, parms = params)
-#   
-#   # Convert output to data frame for easy handling
-#   output_df <- as.data.frame(output)
-#   
-#   # Convert time from days to years and add to the start year
-#   output_df <- output_df %>%
-#     mutate(year = start_year + (time / 365))
-#   
-#   
-#   
-#   # df1<-as_tibble(as.data.frame(output_df)) %>% 
-#   #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#   #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#   #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#   #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#   #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#   #            E_adult3 + A_adult3 + R_adult3 +
-#   #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#   #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-#   #   pivot_longer(names_to = "variable", cols = !1)
-#   
-#   # Agréger les données en années
-#   output_df_annual <- output_df %>%
-#     group_by(year = floor(start_year + (time / 365))) %>%
-#     summarize(across(-time, mean))
-#   # Tracer les données agrégées
-#   output_df_annual %>%
-#     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
-#     ggplot(aes(x = year, y = value, color = variable)) +
-#     geom_line() +
-#     facet_wrap(~ variable, scales = "free") +
-#     theme_minimal() +
-#     labs(title = "SEIR model (aggregated by year)", x = "Year", y = "Population")
-#   
-#   df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>% 
-#     mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#              S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#              S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#              S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#              E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#              E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#              E_adult3 + A_adult3 + R_adult3 +
-#              P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#                                                                                                                     S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
-#            IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
-#     pivot_longer(names_to = "variable", cols = !1)
-#   
-#   
-#   
-#   # df1<-df1 %>%
-#   #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-#   #   group_by(variable) %>%
-#   #   return(df1)
-#   
-#   df1_annual<-df1_annual %>%
-#     filter(variable %in% c("IncidenceRate2"))%>%filter(year >= 2010& year <= 2050) %>%
-#     group_by(variable) %>%
-#     return(df1_annual)
-#   
-# }
-# 
 
 
 
-# Function to run the base model
+# Run each intervention scenario on the same time grid so the annual outputs can be compared.
 run_scenario25 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value4
       tau_t=tau_atacora$Time
       itn_usage= itn_atacora$Userate
@@ -15622,7 +12667,6 @@ run_scenario25 <- function(params) {
         P_iptp0+P_iptp1+P_iptp2+P_iptp3
       
       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-      #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -15638,7 +12682,6 @@ run_scenario25 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -15650,7 +12693,6 @@ run_scenario25 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -15661,8 +12703,6 @@ run_scenario25 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -15673,7 +12713,6 @@ run_scenario25 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -15684,7 +12723,6 @@ run_scenario25 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -15695,7 +12733,6 @@ run_scenario25 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -15705,7 +12742,6 @@ run_scenario25 <- function(params) {
       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -15718,38 +12754,19 @@ run_scenario25 <- function(params) {
     })
   }
   
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
   
   
-  # df1<-as_tibble(as.data.frame(output_df)) %>% 
-  #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-  #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-  #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-  #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-  #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-  #            E_adult3 + A_adult3 + R_adult3 +
-  #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-  #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-  #   pivot_longer(names_to = "variable", cols = !1)
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
-  # Tracer les données agrégées
   output_df_annual %>%
     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
     ggplot(aes(x = year, y = value, color = variable)) +
@@ -15774,10 +12791,6 @@ run_scenario25 <- function(params) {
   
   
   
-  # df1<-df1 %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-  #   group_by(variable) %>%
-  #   return(df1)
   
   df1_annual<-df1_annual %>%
     filter(variable %in% c("IncidenceRate2"))%>%filter(year >= 2010& year <= 2050) %>%
@@ -15792,432 +12805,14 @@ run_scenario25 <- function(params) {
 
 
 
-# 
-# 
-# # Function to run the base model
-# run_scenario35 <- function(params) {
-#   model <- function(times, x, parms) {
-#     with(as.list(c(x, parms)), {
-#       # Seasonal SMC modifier
-#       #browser()
-#       tau_a=tau_atacora$Value4
-#       tau_t=tau_atacora$Time
-#       itn_usage= itn_atacora$Userate
-#       rho_a=rho_atacora$Value
-#       rho_t=rho_atacora$Time
-#       itn_cov = itn_atacora$Value1 
-#       itn_t =itn_atacora$Time
-#       irs_cov = irs_atacora$Value1 
-#       pseek1=irs_atacora$Value3
-#       irs_t =irs_atacora$Time
-#       irs <- approx(x = irs_t, y = irs_cov, xout = times, rule = 2)$y
-#       nu <- approx(x = tau_t, y = tau_a, xout = times, rule = 2)$y
-#       rho1 <- approx(x = rho_t, y = rho_a, xout = times, rule = 2)$y
-#       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
-#       itn_usage_2 <- approx(x = itn_t, y = itn_usage, xout = times, rule = 2)$y
-#       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-#       
-#       
-#       if (times>5840){
-#         prop_iptp=prop_iptp
-#       }
-#       else
-#       {
-#         prop_iptp=0
-#       }
-#       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-#       
-#       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#         S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#         E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#         E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#         E_adult3 + A_adult3 + R_adult3 +
-#         P_iptp0+P_iptp1+P_iptp2+P_iptp3
-#       
-#       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-#       #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       
-#       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       
-#       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
-#       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
-#       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
-#       dC_under2 = omega * (1 - p_a4) *(1-pseek)* E_under2 -gamma*C_under2-alpha2*C_under2-mu_h*C_under2-nu*C_under2+epsilon*Sev_under2
-#       dCt_under2=omega * (1 - p_a4) *pseek* E_under2 - tau * Ct_under2-alpha2*Ct_under2-mu_h*Ct_under2
-#       dSev_under2=nu*C_under2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_under2-alpha2*Sev_under2
-#       dH_under2=tau_sev*Sev_under2 - (r_sev+ mu_sev2 + mu_h)*H_under2-alpha2*H_under2
-#       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
-#       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
-#       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-#       # Children from two to five
-#       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
-#       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
-#       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
-#       dC_25 = omega1 * (1 - p_a) *(1-pseek)* E_25-gamma1*C_25-alpha1*C_25-mu_h*C_25+alpha2*C_under2+epsilon1*Sev_25-nu*C_25
-#       dCt_25=omega1 * (1 - p_a) *pseek* E_25 - tau * Ct_25-alpha1*Ct_25-mu_h*Ct_25+alpha2*Ct_under2
-#       dSev_25=nu*C_25 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_25-alpha1*Sev_25+alpha2*Sev_under2
-#       dH_25=tau_sev*Sev_25 - (r_sev1+ mu_sev2 + mu_h)*H_25-alpha1*H_25+alpha2*H_under2
-#       dT_25 = tau * Ct_25-r*T_25-alpha1*T_25-mu_h*T_25+alpha2*T_under2
-#       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
-#       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
-#       
-#       # Children from five to ten
-#       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
-#       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
-#       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
-#       dC_510 = omega1 * (1 - p_a) *(1-pseek)* E_510 -gamma1*C_510-alpha*C_510-mu_h*C_510+alpha1*C_25+epsilon1*Sev_510-nu*C_510
-#       dCt_510=omega1 * (1 - p_a) *pseek* E_510 - tau * Ct_510-alpha*Ct_510-mu_h*Ct_510+alpha1*Ct_25
-#       dSev_510=nu*C_510 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_510-alpha*Sev_510+alpha1*Sev_25
-#       dH_510=tau_sev*Sev_510 - (r_sev1+ mu_sev2 + mu_h)*H_510-alpha*H_510+alpha1*H_under2
-#       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
-#       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
-#       
-#       # Adults dynamics
-#       # Adult.
-#       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
-#       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
-#       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
-#       dC_adult <- omega * (1 - Pa0) *(1-pseek)* E_adult -gamma*C_adult-mu_h*C_adult+alpha*C_510+epsilon*Sev_adult-nu*C_adult
-#       dCt_adult=omega * (1 - p_a) *pseek* E_adult - tau * Ct_adult-mu_h*Ct_adult+alpha*Ct_under2
-#       dSev_adult=nu*C_adult - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult+alpha*Sev_under2
-#       dH_adult=tau_sev*Sev_adult - (r_sev+ mu_sev2 + mu_h)*H_adult+alpha*H_under2
-#       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
-#       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
-#       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-#       # Adult1
-#       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
-#       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
-#       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
-#       dCt_adult1=omega * (1 - p_a) *pseek* E_adult1 - tau * Ct_adult1-mu_h*Ct_adult1
-#       dSev_adult1=nu*C_adult1 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult1
-#       dH_adult1=tau_sev*Sev_adult1 - (r_sev+ mu_sev2 + mu_h)*H_adult1
-#       dT_adult1 <- tau * Ct_adult1 - r * T_adult1-mu_h*T_adult1
-#       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
-#       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
-#       
-#       # Adult2
-#       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
-#       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
-#       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
-#       dCt_adult2=omega * (1 - p_a) *pseek* E_adult2 - tau * Ct_adult2-mu_h*Ct_adult2
-#       dSev_adult2=nu*C_adult2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult2
-#       dH_adult2=tau_sev*Sev_adult2 - (r_sev+ mu_sev2 + mu_h)*H_adult2
-#       dT_adult2 <- tau * Ct_adult2 - r * T_adult2-mu_h*T_adult2
-#       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
-#       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
-#       
-#       # Adult3
-#       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
-#       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
-#       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
-#       dP_iptp3=r_iptp*prop_iptp*prop_pregnant*(R_adult2+E_adult3+A_adult3+R_adult3)-mu_h*P_iptp3-gamma_iptp*P_iptp3
-#       
-#       dCInc1=omega * (1 - p_a) *pseek* (E_under2+ E_25) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25)
-#       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
-#       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
-#       
-#       # Return the rates of change
-#       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
-#              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
-#              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
-#              dS_adult, dE_adult, dA_adult, dC_adult, dCt_adult, dSev_adult, dH_adult, dT_adult, dR_adult,dP_iptp0,
-#              dE_adult1, dA_adult1, dC_adult1,dCt_adult1, dSev_adult1, dH_adult1, dT_adult1, dR_adult1,dP_iptp1,
-#              dE_adult2, dA_adult2, dC_adult2, dCt_adult2, dSev_adult2, dH_adult2, dT_adult2, dR_adult2,dP_iptp2,
-#              dE_adult3, dA_adult3, dR_adult3,dP_iptp3,
-#              dCInc1, dCInc2,dIncidence))
-#       
-#     })
-#   }
-#   # For example, use parameters in your differential equations
-#   # Return the results (e.g., infection prevalence over time)
-#   # Solving the system of equations
-#   output <- ode(y = state, times = times, func = model, parms = params)
-#   
-#   # Convert output to data frame for easy handling
-#   output_df <- as.data.frame(output)
-#   
-#   # Convert time from days to years and add to the start year
-#   output_df <- output_df %>%
-#     mutate(year = start_year + (time / 365))
-#   
-#   
-#   
-#   # df1<-as_tibble(as.data.frame(output_df)) %>% 
-#   #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#   #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#   #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#   #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#   #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#   #            E_adult3 + A_adult3 + R_adult3 +
-#   #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#   #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-#   #   pivot_longer(names_to = "variable", cols = !1)
-#   
-#   # Agréger les données en années
-#   output_df_annual <- output_df %>%
-#     group_by(year = floor(start_year + (time / 365))) %>%
-#     summarize(across(-time, mean))
-#   # Tracer les données agrégées
-#   output_df_annual %>%
-#     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
-#     ggplot(aes(x = year, y = value, color = variable)) +
-#     geom_line() +
-#     facet_wrap(~ variable, scales = "free") +
-#     theme_minimal() +
-#     labs(title = "SEIR model (aggregated by year)", x = "Year", y = "Population")
-#   
-#   df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>% 
-#     mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#              S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#              S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#              S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#              E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#              E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#              E_adult3 + A_adult3 + R_adult3 +
-#              P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#                                                                                                                     S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
-#            IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
-#     pivot_longer(names_to = "variable", cols = !1)
-#   
-#   
-#   
-#   # df1<-df1 %>%
-#   #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-#   #   group_by(variable) %>%
-#   #   return(df1)
-#   
-#   df1_annual<-df1_annual %>%
-#     filter(variable %in% c("IncidenceRate2"))%>%filter(year >= 2010& year <= 2050) %>%
-#     group_by(variable) %>%
-#     return(df1_annual)
-# }
-# 
-# 
-# 
-# # Function to run the base model
-# run_scenario45 <- function(params) {
-#   model <- function(times, x, parms) {
-#     with(as.list(c(x, parms)), {
-#       # Seasonal SMC modifier
-#       #browser()
-#       tau_a=tau_atacora$Value4
-#       tau_t=tau_atacora$Time
-#       itn_usage= itn_atacora$Userate
-#       rho_a=rho_atacora$Value
-#       rho_t=rho_atacora$Time
-#       itn_cov = itn_atacora$Value1 
-#       itn_t =itn_atacora$Time
-#       irs_cov = irs_atacora$Value1 
-#       pseek1=irs_atacora$Value3
-#       irs_t =irs_atacora$Time
-#       irs <- approx(x = irs_t, y = irs_cov, xout = times, rule = 2)$y
-#       nu <- approx(x = tau_t, y = tau_a, xout = times, rule = 2)$y
-#       rho1 <- approx(x = rho_t, y = rho_a, xout = times, rule = 2)$y
-#       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
-#       itn_usage_2 <- approx(x = itn_t, y = itn_usage, xout = times, rule = 2)$y
-#       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-#       
-#       
-#       if (times>5840){
-#         prop_iptp=prop_iptp
-#       }
-#       else
-#       {
-#         prop_iptp=0
-#       }
-#       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-#       
-#       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#         S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#         E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#         E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#         E_adult3 + A_adult3 + R_adult3 +
-#         P_iptp0+P_iptp1+P_iptp2+P_iptp3
-#       
-#       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-#       #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       
-#       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       
-#       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
-#       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
-#       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
-#       dC_under2 = omega * (1 - p_a4) *(1-pseek)* E_under2 -gamma*C_under2-alpha2*C_under2-mu_h*C_under2-nu*C_under2+epsilon*Sev_under2
-#       dCt_under2=omega * (1 - p_a4) *pseek* E_under2 - tau * Ct_under2-alpha2*Ct_under2-mu_h*Ct_under2
-#       dSev_under2=nu*C_under2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_under2-alpha2*Sev_under2
-#       dH_under2=tau_sev*Sev_under2 - (r_sev+ mu_sev2 + mu_h)*H_under2-alpha2*H_under2
-#       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
-#       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
-#       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-#       # Children from two to five
-#       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
-#       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
-#       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
-#       dC_25 = omega1 * (1 - p_a) *(1-pseek)* E_25-gamma1*C_25-alpha1*C_25-mu_h*C_25+alpha2*C_under2+epsilon1*Sev_25-nu*C_25
-#       dCt_25=omega1 * (1 - p_a) *pseek* E_25 - tau * Ct_25-alpha1*Ct_25-mu_h*Ct_25+alpha2*Ct_under2
-#       dSev_25=nu*C_25 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_25-alpha1*Sev_25+alpha2*Sev_under2
-#       dH_25=tau_sev*Sev_25 - (r_sev1+ mu_sev2 + mu_h)*H_25-alpha1*H_25+alpha2*H_under2
-#       dT_25 = tau * Ct_25-r*T_25-alpha1*T_25-mu_h*T_25+alpha2*T_under2
-#       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
-#       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
-#       
-#       # Children from five to ten
-#       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
-#       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
-#       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
-#       dC_510 = omega1 * (1 - p_a) *(1-pseek)* E_510 -gamma1*C_510-alpha*C_510-mu_h*C_510+alpha1*C_25+epsilon1*Sev_510-nu*C_510
-#       dCt_510=omega1 * (1 - p_a) *pseek* E_510 - tau * Ct_510-alpha*Ct_510-mu_h*Ct_510+alpha1*Ct_25
-#       dSev_510=nu*C_510 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_510-alpha*Sev_510+alpha1*Sev_25
-#       dH_510=tau_sev*Sev_510 - (r_sev1+ mu_sev2 + mu_h)*H_510-alpha*H_510+alpha1*H_under2
-#       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
-#       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
-#       
-#       # Adults dynamics
-#       # Adult.
-#       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
-#       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
-#       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
-#       dC_adult <- omega * (1 - Pa0) *(1-pseek)* E_adult -gamma*C_adult-mu_h*C_adult+alpha*C_510+epsilon*Sev_adult-nu*C_adult
-#       dCt_adult=omega * (1 - p_a) *pseek* E_adult - tau * Ct_adult-mu_h*Ct_adult+alpha*Ct_under2
-#       dSev_adult=nu*C_adult - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult+alpha*Sev_under2
-#       dH_adult=tau_sev*Sev_adult - (r_sev+ mu_sev2 + mu_h)*H_adult+alpha*H_under2
-#       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
-#       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
-#       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-#       # Adult1
-#       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
-#       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
-#       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
-#       dCt_adult1=omega * (1 - p_a) *pseek* E_adult1 - tau * Ct_adult1-mu_h*Ct_adult1
-#       dSev_adult1=nu*C_adult1 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult1
-#       dH_adult1=tau_sev*Sev_adult1 - (r_sev+ mu_sev2 + mu_h)*H_adult1
-#       dT_adult1 <- tau * Ct_adult1 - r * T_adult1-mu_h*T_adult1
-#       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
-#       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
-#       
-#       # Adult2
-#       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
-#       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
-#       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
-#       dCt_adult2=omega * (1 - p_a) *pseek* E_adult2 - tau * Ct_adult2-mu_h*Ct_adult2
-#       dSev_adult2=nu*C_adult2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult2
-#       dH_adult2=tau_sev*Sev_adult2 - (r_sev+ mu_sev2 + mu_h)*H_adult2
-#       dT_adult2 <- tau * Ct_adult2 - r * T_adult2-mu_h*T_adult2
-#       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
-#       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
-#       
-#       # Adult3
-#       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
-#       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
-#       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
-#       dP_iptp3=r_iptp*prop_iptp*prop_pregnant*(R_adult2+E_adult3+A_adult3+R_adult3)-mu_h*P_iptp3-gamma_iptp*P_iptp3
-#       
-#       dCInc1=omega * (1 - p_a) *pseek* (E_under2+ E_25) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25)
-#       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
-#       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
-#       
-#       # Return the rates of change
-#       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
-#              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
-#              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
-#              dS_adult, dE_adult, dA_adult, dC_adult, dCt_adult, dSev_adult, dH_adult, dT_adult, dR_adult,dP_iptp0,
-#              dE_adult1, dA_adult1, dC_adult1,dCt_adult1, dSev_adult1, dH_adult1, dT_adult1, dR_adult1,dP_iptp1,
-#              dE_adult2, dA_adult2, dC_adult2, dCt_adult2, dSev_adult2, dH_adult2, dT_adult2, dR_adult2,dP_iptp2,
-#              dE_adult3, dA_adult3, dR_adult3,dP_iptp3,
-#              dCInc1, dCInc2,dIncidence))
-#       
-#     })
-#   }
-#   # For example, use parameters in your differential equations
-#   # Return the results (e.g., infection prevalence over time)
-#   # Solving the system of equations
-#   output <- ode(y = state, times = times, func = model, parms = params)
-#   
-#   # Convert output to data frame for easy handling
-#   output_df <- as.data.frame(output)
-#   
-#   # Convert time from days to years and add to the start year
-#   output_df <- output_df %>%
-#     mutate(year = start_year + (time / 365))
-#   
-#   
-#   
-#   # df1<-as_tibble(as.data.frame(output_df)) %>% 
-#   #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#   #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#   #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#   #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#   #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#   #            E_adult3 + A_adult3 + R_adult3 +
-#   #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#   #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-#   #   pivot_longer(names_to = "variable", cols = !1)
-#   
-#   # Agréger les données en années
-#   output_df_annual <- output_df %>%
-#     group_by(year = floor(start_year + (time / 365))) %>%
-#     summarize(across(-time, mean))
-#   # Tracer les données agrégées
-#   output_df_annual %>%
-#     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
-#     ggplot(aes(x = year, y = value, color = variable)) +
-#     geom_line() +
-#     facet_wrap(~ variable, scales = "free") +
-#     theme_minimal() +
-#     labs(title = "SEIR model (aggregated by year)", x = "Year", y = "Population")
-#   
-#   df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>% 
-#     mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#              S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#              S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#              S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#              E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#              E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#              E_adult3 + A_adult3 + R_adult3 +
-#              P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#                                                                                                                     S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
-#            IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
-#     pivot_longer(names_to = "variable", cols = !1)
-#   
-#   
-#   
-#   # df1<-df1 %>%
-#   #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-#   #   group_by(variable) %>%
-#   #   return(df1)
-#   
-#   df1_annual<-df1_annual %>%
-#     filter(variable %in% c("IncidenceRate2"))%>%filter(year >= 2010& year <= 2050) %>%
-#     group_by(variable) %>%
-#     return(df1_annual)
-# }
-# 
-# 
 
 
 
 
 
-# Function to run the base model
 run_scenario55 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value4
       tau_t=tau_atacora$Time
       itn_usage= itn_atacora$Userate
@@ -16255,7 +12850,6 @@ run_scenario55 <- function(params) {
         P_iptp0+P_iptp1+P_iptp2+P_iptp3
       
       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-      #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -16271,7 +12865,6 @@ run_scenario55 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -16283,7 +12876,6 @@ run_scenario55 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -16294,8 +12886,6 @@ run_scenario55 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -16306,7 +12896,6 @@ run_scenario55 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -16317,7 +12906,6 @@ run_scenario55 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -16328,7 +12916,6 @@ run_scenario55 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -16338,7 +12925,6 @@ run_scenario55 <- function(params) {
       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -16350,38 +12936,19 @@ run_scenario55 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
   
   
-  # df1<-as_tibble(as.data.frame(output_df)) %>% 
-  #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-  #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-  #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-  #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-  #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-  #            E_adult3 + A_adult3 + R_adult3 +
-  #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-  #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-  #   pivot_longer(names_to = "variable", cols = !1)
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
-  # Tracer les données agrégées
   output_df_annual %>%
     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
     ggplot(aes(x = year, y = value, color = variable)) +
@@ -16406,10 +12973,6 @@ run_scenario55 <- function(params) {
   
   
   
-  # df1<-df1 %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-  #   group_by(variable) %>%
-  #   return(df1)
   
   df1_annual<-df1_annual %>%
     filter(variable %in% c("IncidenceRate2"))%>%filter(year >= 2010& year <= 2050) %>%
@@ -16420,12 +12983,10 @@ run_scenario55 <- function(params) {
 
 
 
-# Function to run the base model
+# Run the reference case used to measure changes under the intervention scenarios.
 run_baseline5 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value3
       tau_t=tau_atacora$Time
       itn_usage= itn_atacora$Userate
@@ -16463,7 +13024,6 @@ run_baseline5 <- function(params) {
         P_iptp0+P_iptp1+P_iptp2+P_iptp3
       
       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-      #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -16479,7 +13039,6 @@ run_baseline5 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -16491,7 +13050,6 @@ run_baseline5 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -16502,8 +13060,6 @@ run_baseline5 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -16514,7 +13070,6 @@ run_baseline5 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -16525,7 +13080,6 @@ run_baseline5 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -16536,7 +13090,6 @@ run_baseline5 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -16546,7 +13099,6 @@ run_baseline5 <- function(params) {
       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -16558,38 +13110,19 @@ run_baseline5 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
   
   
-  # df1<-as_tibble(as.data.frame(output_df)) %>% 
-  #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-  #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-  #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-  #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-  #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-  #            E_adult3 + A_adult3 + R_adult3 +
-  #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-  #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-  #   pivot_longer(names_to = "variable", cols = !1)
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
-  # Tracer les données agrégées
   output_df_annual %>%
     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
     ggplot(aes(x = year, y = value, color = variable)) +
@@ -16614,10 +13147,6 @@ run_baseline5 <- function(params) {
   
   
   
-  # df1<-df1 %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-  #   group_by(variable) %>%
-  #   return(df1)
   
   df1_annual<-df1_annual %>%
     filter(variable %in% c("IncidenceRate2"))%>%filter(year >= 2010& year <= 2050) %>%
@@ -16628,67 +13157,35 @@ run_baseline5 <- function(params) {
 
 
 
-# Combine results into a data frame for plotting
 results_df1 <- data.frame(
   Time = run_baseline5(parameters)$year,  # Assuming year is in the Time results
   Baseline = run_baseline5(parameters)$value,
-  #Scenario_1 = run_scenario15(parameters)$value,
   Scenario_2 = run_scenario25(parameters)$value,
-  #Scenario_3 = run_scenario35(parameters)$value,
-  #Scenario_4 = run_scenario45(parameters)$value,
   Scenario_5 = run_scenario55(parameters)$value,
-  # Example uncertainty ranges (adjust based on your data)
   Baseline_Lower = run_baseline5(parameters)$value * 0.90,  # 5% lower
   Baseline_Upper = run_baseline5(parameters)$value * 1.10,  # 5% upper
-  #Scenario_1_Lower = run_scenario15(parameters)$value * 0.90,
-  #Scenario_1_Upper = run_scenario15(parameters)$value * 1.10,
   Scenario_2_Lower = run_scenario25(parameters)$value * 0.90,
   Scenario_2_Upper = run_scenario25(parameters)$value * 1.10,
-  #Scenario_3_Lower = run_scenario35(parameters)$value * 0.90,
-  #Scenario_3_Upper = run_scenario35(parameters)$value * 1.10,
-  #Scenario_4_Lower = run_scenario45(parameters)$value * 0.90,
-  #Scenario_4_Upper = run_scenario45(parameters)$value * 1.10,
   Scenario_5_Lower = run_scenario55(parameters)$value * 0.90,
   Scenario_5_Upper = run_scenario55(parameters)$value * 1.10
 )
-# Filter scenarios after 2025
-#scenario1_after2025 <- results_df1 %>% filter(Time >= 2020)
 scenario2_after2025 <- results_df1 %>% filter(Time >= 2010)
-#scenario3_after2025 <- results_df1 %>% filter(Time >= 2020)
-#scenario4_after2025 <- results_df1 %>% filter(Time >= 2020)
 scenario5_after2025 <- results_df1 %>% filter(Time >= 2010)
-# Create the plot for Inc2 values with custom colors and shading
 ggplot(results_df1, aes(x = Time)) +
   
-  # Baseline ribbon
   geom_ribbon(aes(ymin = Baseline_Lower, ymax = Baseline_Upper, fill = "Baseline"), alpha = 0.2, show.legend = FALSE) +
   
-  # Scenario ribbons (after 2025 only)
-  #geom_ribbon(data = scenario1_after2025, aes(ymin = Scenario_1_Lower, ymax = Scenario_1_Upper, fill = "Scenario 1: ITN+ACT"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(data = scenario2_after2025, aes(ymin = Scenario_2_Lower, ymax = Scenario_2_Upper, fill = "Scenario 2: ITN+IPTp"), alpha = 0.2, show.legend = FALSE) +
-  #geom_ribbon(data = scenario3_after2025, aes(ymin = Scenario_3_Lower, ymax = Scenario_3_Upper, fill = "Scenario 3: ITN+SMC"), alpha = 0.2, show.legend = FALSE) +
-  #geom_ribbon(data = scenario4_after2025, aes(ymin = Scenario_4_Lower, ymax = Scenario_4_Upper, fill = "Scenario 4: IRS"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(data = scenario5_after2025, aes(ymin = Scenario_5_Lower, ymax = Scenario_5_Upper, fill = "Scenario 5: ITN+ACT+SMC+IPTp+IRS"), alpha = 0.2, show.legend = FALSE) +
   
-  # Lines
   geom_line(aes(y = Baseline, color = "Baseline"), linewidth = 0.7) +
-  #geom_line(data = scenario1_after2025, aes(y = Scenario_1, color = "Scenario 1: ITN+ACT"), linewidth = 0.7) +
   geom_line(data = scenario2_after2025, aes(y = Scenario_2, color = "Scenario 2: ITN"), linewidth = 0.7) +
-  #geom_line(data = scenario3_after2025, aes(y = Scenario_3, color = "Scenario 3: ITN+SMC"), linewidth = 0.7) +
-  #geom_line(data = scenario4_after2025, aes(y = Scenario_4, color = "Scenario 4: IRS"), linewidth = 0.7) +
   geom_line(data = scenario5_after2025, aes(y = Scenario_5, color = "Scenario 4: ITN+IPTp+IRS"), linewidth = 0.7) +
   
   geom_point(aes(y = Baseline, color = "Baseline"), size = 1.5) +
-  #geom_point(data = scenario1_after2025, aes(y = Scenario_1, color = "Scenario 1: ITN+ACT"), size = 1.5) +
   geom_point(data = scenario2_after2025, aes(y = Scenario_2, color = "Scenario 2: ITN"), size = 1.5) +
-  #geom_point(data = scenario3_after2025, aes(y = Scenario_3, color = "Scenario 3: ITN+SMC"), size = 1.5) +
-  #geom_point(data = scenario4_after2025, aes(y = Scenario_4, color = "Scenario 4: IRS"), size = 1.5) +
   geom_point(data = scenario5_after2025, aes(y = Scenario_5, color = "Scenario 4: ITN+IPTp+IRS"), size = 1.5) +
-  # Observed data
-  #geom_point(data = observed5, aes(x = year, y = incidence, colour = "Observed incidence"), size = 2) +
-  #geom_line(data = observed5, aes(x = year, y = incidence, colour = "Observed incidence"), size = 1) +
   
-  # Labels and styling
   labs(
     title = "Malaria Incidence Rate (Estimate of all clinical cases): Baseline vs Scenarios in Atacora Region",
     x = "Time (years)",
@@ -16698,19 +13195,12 @@ ggplot(results_df1, aes(x = Time)) +
   ) +
   scale_color_manual(values = c(
     "Baseline" = "#1f77b4",
-    #"Scenario 1: ITN+ACT" = "#ff7f0e",
     "Scenario 2: ITN" = "#2ca02c",
-    #"Scenario 3: ITN+SMC" = "#d62728",
-    #"Scenario 4: IRS" = "purple",
     "Scenario 4: ITN+IPTp+IRS" = "#8c564b"
-    #"Observed incidence" = "black"
   )) +
   scale_fill_manual(values = c(
     "Baseline" = "#1f77b4",
-    #"Scenario 1: ITN+ACT" = "#ff7f0e",
     "Scenario 2: ITN" = "#2ca02c",
-    #"Scenario 3: ITN+SMC" = "#d62728",
-    #"Scenario 4: IRS" = "purple",
     "Scenario 4: ITN+IPTp+IRS" = "#8c564b"
   )) +
   theme_minimal() +
@@ -16726,23 +13216,22 @@ ggplot(results_df1, aes(x = Time)) +
   )+ scale_y_continuous(limits = c(0, NA), expand = c(0, 0))
 
 # ---- atacoraclinicalCU5.R ----
-# Load necessary library
+# Compare clinical cases in children under five across the intervention scenarios.
 library(deSolve)
 library(readxl)
 library(tidyverse)
 library(readxl)
+# Read the Atacora net coverage input. The other intervention inputs are read where they are used.
 itn_atacora <- read_excel("itn-atacora.xlsx")
 tau_atacora <- read_excel("tau_atacora.xlsx")
 rho_atacora <- read_excel("rho_atacora.xlsx")
 itn1_atacora <- read_excel("itn1_atacora.xlsx")
 
-# Parameters of the model
+# Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
   mu_h=0.0000205,
   mu_b=0.0000947,
-  #mu_b=0.000947,
   rho=1/30,
-  #rho1=0.2,
   rho_0 = 1/30,
   rho_1 = 1/180,
   rho_2 = 1/(1*365),
@@ -16788,8 +13277,6 @@ parameters <- c(
   delta = 0.01,
   delta1=0.01,
   mu_m = 1/15,
-  #nu=1/(3.5),
-  #pseek=0.5,
   epsilon=1/20,
   epsilon1=1/10,
   tau_sev=1/10,
@@ -16809,7 +13296,7 @@ parameters <- c(
 
 
 
-# Initial state variables
+# Set the initial sizes of the human and mosquito compartments before solving the model.
 state <- c(
   S_under2 = 46573.07, E_under2 = 10000, A_under2 = 10000, C_under2 = 5000,Ct_under2=5000, Sev_under2=0, H_under2=0, T_under2 = 10000, R_under2 = 10000,P_smc2=0,
   S_25=46573.07, E_25=10000,  A_25=10000,  C_25=5000,Ct_25=5000,Sev_25=0, H_25=0,  T_25=10000,  R_25=10000, P_smc25=0,
@@ -16818,7 +13305,7 @@ state <- c(
   E_adult1 = 0, A_adult1 = 10000, C_adult1 = 50000, Ct_adult1=50000, Sev_adult1=0, H_adult1=0, T_adult1 = 0, R_adult1 = 0,P_iptp1=0,
   E_adult2 = 0, A_adult2 = 10000, C_adult2 = 100000, Ct_adult2=50000, Sev_adult2=0,H_adult2=0,T_adult2 = 0, R_adult2 = 0,P_iptp2=0,
   E_adult3 = 0, A_adult3 = 10000, R_adult3 = 0,P_iptp3=0,CInc1=0, CInc2=0, Incidence=0)
-# Define a function that applies SMC only during July to October
+# Turn seasonal malaria chemoprevention on only during the scheduled part of the year.
 smc_season <- function(times) {
   month <- (times %% 365) %/% 30.5 + 1 # Convert time to month (approx)
   if (month >= 7 & month <= 10) {
@@ -16827,12 +13314,11 @@ smc_season <- function(times) {
     return(0) # SMC is inactive
   }
 }
+# Read the indoor residual spraying coverage for Atacora.
 irs_atacora <- read_excel("irs_atacora.xlsx")
-# Model equations
+# Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
-    # Seasonal SMC modifier
-    #browser()
     tau_a=tau_atacora$Value3
     tau_t=tau_atacora$Time
     itn_usage= itn_atacora$Userate
@@ -16870,7 +13356,6 @@ model <- function(times, x, parms) {
       P_iptp0+P_iptp1+P_iptp2+P_iptp3
     
     Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-    #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
     seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
     
     lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -16886,7 +13371,6 @@ model <- function(times, x, parms) {
     dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
     dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
     dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-    # Children from two to five
     dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
     dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
     dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -16898,7 +13382,6 @@ model <- function(times, x, parms) {
     dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
     dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
     
-    # Children from five to ten
     dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
     dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
     dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -16909,8 +13392,6 @@ model <- function(times, x, parms) {
     dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
     dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
     
-    # Adults dynamics
-    # Adult.
     dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
     dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
     dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -16921,7 +13402,6 @@ model <- function(times, x, parms) {
     dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
     dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
     dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-    # Adult1
     dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
     dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
     dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -16932,7 +13412,6 @@ model <- function(times, x, parms) {
     dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
     dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
     
-    # Adult2
     dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
     dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
     dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -16943,7 +13422,6 @@ model <- function(times, x, parms) {
     dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
     dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
     
-    # Adult3
     dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
     dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
     dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -16953,7 +13431,6 @@ model <- function(times, x, parms) {
     dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
     dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
     
-    # Return the rates of change
     list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
            dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
            dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -16965,19 +13442,16 @@ model <- function(times, x, parms) {
     
   })
 }
-# Define the starting year
 start_year <- 1991
 
-# Time frame
+# Set the daily solver grid. The output is grouped by year later for comparison with the observations.
 times <- seq(1, 21900, by = 1)  
 
-# Solving the system of equations
+# Solve the model from the initial state using the parameters for this run.
 output <- ode(y = state, times = times, func = model, parms = parameters)
 
-# Convert output to data frame for easy handling
 output_df <- as.data.frame(output)
 
-# Convert time from days to years and add to the start year
 output_df <- output_df %>%
   mutate(year = start_year + (time / 365))
 
@@ -17005,7 +13479,6 @@ df1<-as_tibble(as.data.frame(output_df)) %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc1")) %>% 
   group_by(variable) %>% 
@@ -17017,7 +13490,6 @@ df1 %>%
 
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc2")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -17026,7 +13498,6 @@ df1 %>%
   theme_minimal() +
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc22")) %>% #filter(time >= 12410& time <= 17145) %>% 
   group_by(variable) %>% 
@@ -17037,7 +13508,6 @@ df1 %>%
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
 
 
-#Population check
 df1 %>% 
   filter(variable %in% c("P")) %>% 
   ggplot()+
@@ -17047,11 +13517,9 @@ df1 %>%
   ylim(0, 120000000)
 
 
-# Agréger les données en années
 output_df_annual <- output_df %>%
   group_by(year = floor(start_year + (time / 365))) %>%
   summarize(across(-time, mean))
-# Tracer les données agrégées
 output_df_annual %>%
   pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
   ggplot(aes(x = year, y = value, color = variable)) +
@@ -17070,12 +13538,12 @@ df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>%
            E_adult3 + A_adult3 + R_adult3 +
            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
                                                                                                                   S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
+         # Take differences of the cumulative counters to get new events per time step. Start the series at zero.
          Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
          IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
   pivot_longer(names_to = "variable", cols = !1)
 
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate1")) %>% 
   group_by(variable) %>% 
@@ -17086,7 +13554,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence1",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Inc22")) %>% 
   group_by(variable) %>% 
@@ -17097,7 +13564,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence22",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate2")) %>% 
   group_by(variable) %>% 
@@ -17108,7 +13574,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence2", x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Prevalence")) %>% 
   group_by(variable) %>% 
@@ -17119,6 +13584,7 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria prevalence", x=("year"), y =("new infections"))
 
+# Read the observed prevalence series used in the comparison plots.
 prevalence_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
@@ -17126,6 +13592,7 @@ clinic1_2019_2022<-clinic1[10:13]
 observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
+# Read the observed case data from the Atacora worksheet.
 clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", 
                                     sheet = "Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
@@ -17164,21 +13631,15 @@ df1_annual %>%
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data, and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -17187,20 +13648,15 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -17209,7 +13665,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -17225,17 +13680,14 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -17244,20 +13696,15 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged1_data, aes(x = year)) +
-  # Simulated data (red)
   geom_line(aes(y = simulated_value, colour = "Simulated"), size = 1) +
   geom_point(aes(y = simulated_value, colour = "Simulated"), size = 2) +
   
-  # Observed data (blue)
   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for simulated data
   geom_ribbon(
     aes(
       ymin = simulated_value + stats$lower_ci,
@@ -17266,7 +13713,6 @@ ggplot(merged1_data, aes(x = year)) +
     alpha = 0.2, fill = "#1f77b4"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c("Simulated" = "red", "Observed" = "black")
   ) +
@@ -17296,22 +13742,16 @@ ggplot(merged1_data, aes(x = year)) +
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Prevalence, and 'year' is present in both datasets.
-# Ensure observed4 contains 'year' and 'clinic1' (observed prevalence data).
 
-# Step 2: Filter for relevant years and variables
 filtered1_data <- df1_annual %>%
   filter(variable %in% c("Prevalence")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged1_data <- filtered1_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed4, by = "year") %>% # Join with observed data
   mutate(residual = clinic1 - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged1_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -17320,12 +13760,9 @@ stats <- merged1_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged1_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged1_data %>% filter(year <= 2018), size = 1
@@ -17343,11 +13780,9 @@ ggplot(merged1_data, aes(x = year)) +
     data = merged1_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic1, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic1, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged1_data %>% filter(year <= 2018),
     aes(
@@ -17356,7 +13791,6 @@ ggplot(merged1_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged1_data %>% filter(year >= 2018),
     aes(
@@ -17366,7 +13800,6 @@ ggplot(merged1_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -17390,22 +13823,16 @@ ggplot(merged1_data, aes(x = year)) +
 
 
 
-# Step 1: Ensure your data is ready
-# Assuming 'value' in df1_annual holds simulated data for Incidence (Inc22), and 'year' is present in both datasets.
-# Ensure observed5 contains 'year' and 'clinic' (observed incidence data).
 
-# Step 2: Filter for relevant years and variables
 filtered_data <- df1_annual %>%
   filter(variable %in% c("Inc22")) %>%
   filter(year >= 2010 & year <= 2022)
 
-# Step 3: Merge datasets to calculate residuals
 merged_data <- filtered_data %>%
   select(year, simulated_value = value) %>% # Adjust column name for simulated data
   inner_join(observed5, by = "year") %>% # Join with observed data
   mutate(residual = clinic - simulated_value) # Calculate residuals
 
-# Step 4: Calculate confidence intervals
 stats <- merged_data %>%
   summarise(
     mean_residual = mean(residual),
@@ -17414,12 +13841,9 @@ stats <- merged_data %>%
     upper_ci = mean_residual + 1.96 * sd_residual
   )
 
-# Print confidence interval stats
 print(stats)
 
-# Step 5: Plot with residuals and confidence intervals
 ggplot(merged_data, aes(x = year)) +
-  # Simulated data (2010-2018: red, 2019-2022: blue)
   geom_line(
     aes(y = simulated_value, colour = "Fitted (2010-2018)"), 
     data = merged_data %>% filter(year <= 2018), size = 1
@@ -17437,11 +13861,9 @@ ggplot(merged_data, aes(x = year)) +
     data = merged_data %>% filter(year >= 2018), size = 2
   ) +
   
-  # Observed data (black)
   geom_point(aes(y = clinic, colour = "Observed"), size = 2) +
   geom_line(aes(y = clinic, colour = "Observed"), size = 1) +
   
-  # Confidence interval ribbon for fitting period (2010-2018, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year <= 2018),
     aes(
@@ -17450,7 +13872,6 @@ ggplot(merged_data, aes(x = year)) +
     ),
     alpha = 0.2, fill = "red"
   ) +
-  # Confidence interval ribbon for validation period (2018-2022, including 2018)
   geom_ribbon(
     data = merged_data %>% filter(year >= 2018),
     aes(
@@ -17460,7 +13881,6 @@ ggplot(merged_data, aes(x = year)) +
     alpha = 0.2, fill = "blue"
   ) +
   
-  # Customizing the colors in the legend
   scale_colour_manual(
     values = c(
       "Fitted (2010-2018)" = "red",
@@ -17497,224 +13917,13 @@ ggplot(merged_data, aes(x = year)) +
 
 
 
-# 
-# 
-# # Function to run the base model
-# run_scenario15 <- function(params) {
-#   model <- function(times, x, parms) {
-#     with(as.list(c(x, parms)), {
-#       # Seasonal SMC modifier
-#       #browser()
-#       tau_a=tau_atacora$Value4
-#       tau_t=tau_atacora$Time
-#       itn_usage= itn_atacora$Userate
-#       rho_a=rho_atacora$Value
-#       rho_t=rho_atacora$Time
-#       itn_cov = itn_atacora$Value1 
-#       itn_t =itn_atacora$Time
-#       irs_cov = irs_atacora$Value1 
-#       pseek1=irs_atacora$Value3
-#       irs_t =irs_atacora$Time
-#       irs <- approx(x = irs_t, y = irs_cov, xout = times, rule = 2)$y
-#       nu <- approx(x = tau_t, y = tau_a, xout = times, rule = 2)$y
-#       rho1 <- approx(x = rho_t, y = rho_a, xout = times, rule = 2)$y
-#       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
-#       itn_usage_2 <- approx(x = itn_t, y = itn_usage, xout = times, rule = 2)$y
-#       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-#       
-#       
-#       if (times>5840){
-#         prop_iptp=prop_iptp
-#       }
-#       else
-#       {
-#         prop_iptp=0
-#       }
-#       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-#       
-#       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#         S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#         E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#         E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#         E_adult3 + A_adult3 + R_adult3 +
-#         P_iptp0+P_iptp1+P_iptp2+P_iptp3
-#       
-#       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-#       #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       
-#       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       
-#       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
-#       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
-#       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
-#       dC_under2 = omega * (1 - p_a4) *(1-pseek)* E_under2 -gamma*C_under2-alpha2*C_under2-mu_h*C_under2-nu*C_under2+epsilon*Sev_under2
-#       dCt_under2=omega * (1 - p_a4) *pseek* E_under2 - tau * Ct_under2-alpha2*Ct_under2-mu_h*Ct_under2
-#       dSev_under2=nu*C_under2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_under2-alpha2*Sev_under2
-#       dH_under2=tau_sev*Sev_under2 - (r_sev+ mu_sev2 + mu_h)*H_under2-alpha2*H_under2
-#       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
-#       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
-#       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-#       # Children from two to five
-#       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
-#       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
-#       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
-#       dC_25 = omega1 * (1 - p_a) *(1-pseek)* E_25-gamma1*C_25-alpha1*C_25-mu_h*C_25+alpha2*C_under2+epsilon1*Sev_25-nu*C_25
-#       dCt_25=omega1 * (1 - p_a) *pseek* E_25 - tau * Ct_25-alpha1*Ct_25-mu_h*Ct_25+alpha2*Ct_under2
-#       dSev_25=nu*C_25 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_25-alpha1*Sev_25+alpha2*Sev_under2
-#       dH_25=tau_sev*Sev_25 - (r_sev1+ mu_sev2 + mu_h)*H_25-alpha1*H_25+alpha2*H_under2
-#       dT_25 = tau * Ct_25-r*T_25-alpha1*T_25-mu_h*T_25+alpha2*T_under2
-#       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
-#       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
-#       
-#       # Children from five to ten
-#       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
-#       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
-#       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
-#       dC_510 = omega1 * (1 - p_a) *(1-pseek)* E_510 -gamma1*C_510-alpha*C_510-mu_h*C_510+alpha1*C_25+epsilon1*Sev_510-nu*C_510
-#       dCt_510=omega1 * (1 - p_a) *pseek* E_510 - tau * Ct_510-alpha*Ct_510-mu_h*Ct_510+alpha1*Ct_25
-#       dSev_510=nu*C_510 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_510-alpha*Sev_510+alpha1*Sev_25
-#       dH_510=tau_sev*Sev_510 - (r_sev1+ mu_sev2 + mu_h)*H_510-alpha*H_510+alpha1*H_under2
-#       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
-#       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
-#       
-#       # Adults dynamics
-#       # Adult.
-#       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
-#       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
-#       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
-#       dC_adult <- omega * (1 - Pa0) *(1-pseek)* E_adult -gamma*C_adult-mu_h*C_adult+alpha*C_510+epsilon*Sev_adult-nu*C_adult
-#       dCt_adult=omega * (1 - p_a) *pseek* E_adult - tau * Ct_adult-mu_h*Ct_adult+alpha*Ct_under2
-#       dSev_adult=nu*C_adult - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult+alpha*Sev_under2
-#       dH_adult=tau_sev*Sev_adult - (r_sev+ mu_sev2 + mu_h)*H_adult+alpha*H_under2
-#       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
-#       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
-#       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-#       # Adult1
-#       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
-#       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
-#       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
-#       dCt_adult1=omega * (1 - p_a) *pseek* E_adult1 - tau * Ct_adult1-mu_h*Ct_adult1
-#       dSev_adult1=nu*C_adult1 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult1
-#       dH_adult1=tau_sev*Sev_adult1 - (r_sev+ mu_sev2 + mu_h)*H_adult1
-#       dT_adult1 <- tau * Ct_adult1 - r * T_adult1-mu_h*T_adult1
-#       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
-#       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
-#       
-#       # Adult2
-#       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
-#       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
-#       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
-#       dCt_adult2=omega * (1 - p_a) *pseek* E_adult2 - tau * Ct_adult2-mu_h*Ct_adult2
-#       dSev_adult2=nu*C_adult2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult2
-#       dH_adult2=tau_sev*Sev_adult2 - (r_sev+ mu_sev2 + mu_h)*H_adult2
-#       dT_adult2 <- tau * Ct_adult2 - r * T_adult2-mu_h*T_adult2
-#       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
-#       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
-#       
-#       # Adult3
-#       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
-#       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
-#       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
-#       dP_iptp3=r_iptp*prop_iptp*prop_pregnant*(R_adult2+E_adult3+A_adult3+R_adult3)-mu_h*P_iptp3-gamma_iptp*P_iptp3
-#       
-#       dCInc1=omega * (1 - p_a) *pseek* (E_under2+ E_25) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25)
-#       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
-#       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
-#       
-#       # Return the rates of change
-#       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
-#              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
-#              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
-#              dS_adult, dE_adult, dA_adult, dC_adult, dCt_adult, dSev_adult, dH_adult, dT_adult, dR_adult,dP_iptp0,
-#              dE_adult1, dA_adult1, dC_adult1,dCt_adult1, dSev_adult1, dH_adult1, dT_adult1, dR_adult1,dP_iptp1,
-#              dE_adult2, dA_adult2, dC_adult2, dCt_adult2, dSev_adult2, dH_adult2, dT_adult2, dR_adult2,dP_iptp2,
-#              dE_adult3, dA_adult3, dR_adult3,dP_iptp3,
-#              dCInc1, dCInc2,dIncidence))
-#       
-#     })
-#   }
-#   # For example, use parameters in your differential equations
-#   # Return the results (e.g., infection prevalence over time)
-#   # Solving the system of equations
-#   output <- ode(y = state, times = times, func = model, parms = params)
-#   
-#   # Convert output to data frame for easy handling
-#   output_df <- as.data.frame(output)
-#   
-#   # Convert time from days to years and add to the start year
-#   output_df <- output_df %>%
-#     mutate(year = start_year + (time / 365))
-#   
-#   
-#   
-#   # df1<-as_tibble(as.data.frame(output_df)) %>% 
-#   #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#   #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#   #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#   #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#   #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#   #            E_adult3 + A_adult3 + R_adult3 +
-#   #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#   #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-#   #   pivot_longer(names_to = "variable", cols = !1)
-#   
-#   # Agréger les données en années
-#   output_df_annual <- output_df %>%
-#     group_by(year = floor(start_year + (time / 365))) %>%
-#     summarize(across(-time, mean))
-#   # Tracer les données agrégées
-#   output_df_annual %>%
-#     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
-#     ggplot(aes(x = year, y = value, color = variable)) +
-#     geom_line() +
-#     facet_wrap(~ variable, scales = "free") +
-#     theme_minimal() +
-#     labs(title = "SEIR model (aggregated by year)", x = "Year", y = "Population")
-#   
-#   df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>% 
-#     mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#              S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#              S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#              S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#              E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#              E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#              E_adult3 + A_adult3 + R_adult3 +
-#              P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#                                                                                                                     S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
-#            IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
-#     pivot_longer(names_to = "variable", cols = !1)
-#   
-#   
-#   
-#   # df1<-df1 %>%
-#   #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-#   #   group_by(variable) %>%
-#   #   return(df1)
-#   
-#   df1_annual<-df1_annual %>%
-#     filter(variable %in% c("IncidenceRate1"))%>%filter(year >= 2010& year <= 2050) %>%
-#     group_by(variable) %>%
-#     return(df1_annual)
-#   
-# }
-# 
 
 
 
-# Function to run the base model
+# Run each intervention scenario on the same time grid so the annual outputs can be compared.
 run_scenario25 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
-      #browser()
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025 in days
       day_2026 = 12775  # 2026 in days
       day_2027 = 13140  # 2027 in days
@@ -17731,7 +13940,6 @@ run_scenario25 <- function(params) {
         prop_iptp=0.5
       }else if (times<day_2007)
       {prop_iptp=0}
-      # Adjust ITN coverage and IPTp coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         itn = 0.7
         rho=1/180
@@ -17773,7 +13981,6 @@ run_scenario25 <- function(params) {
         P_iptp0+P_iptp1+P_iptp2+P_iptp3
       
       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-      #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -17789,7 +13996,6 @@ run_scenario25 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -17801,7 +14007,6 @@ run_scenario25 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -17812,8 +14017,6 @@ run_scenario25 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -17824,7 +14027,6 @@ run_scenario25 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -17835,7 +14037,6 @@ run_scenario25 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -17846,7 +14047,6 @@ run_scenario25 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -17856,7 +14056,6 @@ run_scenario25 <- function(params) {
       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -17869,38 +14068,19 @@ run_scenario25 <- function(params) {
     })
   }
   
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
   
   
-  # df1<-as_tibble(as.data.frame(output_df)) %>% 
-  #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-  #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-  #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-  #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-  #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-  #            E_adult3 + A_adult3 + R_adult3 +
-  #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-  #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-  #   pivot_longer(names_to = "variable", cols = !1)
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
-  # Tracer les données agrégées
   output_df_annual %>%
     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
     ggplot(aes(x = year, y = value, color = variable)) +
@@ -17925,10 +14105,6 @@ run_scenario25 <- function(params) {
   
   
   
-  # df1<-df1 %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-  #   group_by(variable) %>%
-  #   return(df1)
   
   df1_annual<-df1_annual %>%
     filter(variable %in% c("IncidenceRate1"))%>%filter(year >= 2010& year <= 2050) %>%
@@ -17945,13 +14121,9 @@ run_scenario25 <- function(params) {
 
 
 
-# Function to run the base model
 run_scenario35 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
-      #browser()
-      # Define key time points (in days from 1991)
       day_2025 = 12410  # 2025 in days
       day_2026 = 12775  # 2026 in days
       day_2027 = 13140  # 2027 in days
@@ -17969,7 +14141,6 @@ run_scenario35 <- function(params) {
       }else if (times<day_2007)
         {prop_iptp=0}
       
-      # Adjust ITN coverage and SMC coverage dynamically
       if (times >= day_2025 & times < day_2026) {
         itn = 0.7
         prop_smc = 0.8
@@ -18023,7 +14194,6 @@ run_scenario35 <- function(params) {
         P_iptp0+P_iptp1+P_iptp2+P_iptp3
       
       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-      #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -18039,7 +14209,6 @@ run_scenario35 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -18051,7 +14220,6 @@ run_scenario35 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -18062,8 +14230,6 @@ run_scenario35 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -18074,7 +14240,6 @@ run_scenario35 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -18085,7 +14250,6 @@ run_scenario35 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -18096,7 +14260,6 @@ run_scenario35 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -18106,7 +14269,6 @@ run_scenario35 <- function(params) {
       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -18118,38 +14280,19 @@ run_scenario35 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
   
   
-  # df1<-as_tibble(as.data.frame(output_df)) %>% 
-  #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-  #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-  #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-  #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-  #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-  #            E_adult3 + A_adult3 + R_adult3 +
-  #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-  #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-  #   pivot_longer(names_to = "variable", cols = !1)
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
-  # Tracer les données agrégées
   output_df_annual %>%
     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
     ggplot(aes(x = year, y = value, color = variable)) +
@@ -18174,10 +14317,6 @@ run_scenario35 <- function(params) {
   
   
   
-  # df1<-df1 %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-  #   group_by(variable) %>%
-  #   return(df1)
   
   df1_annual<-df1_annual %>%
     filter(variable %in% c("IncidenceRate1"))%>%filter(year >= 2010& year <= 2050) %>%
@@ -18186,432 +14325,12 @@ run_scenario35 <- function(params) {
 }
 
 
-# 
-# # Function to run the base model
-# run_scenario45 <- function(params) {
-#   model <- function(times, x, parms) {
-#     with(as.list(c(x, parms)), {
-#       # Seasonal SMC modifier
-#       #browser()
-#       tau_a=tau_atacora$Value4
-#       tau_t=tau_atacora$Time
-#       itn_usage= itn_atacora$Userate
-#       rho_a=rho_atacora$Value
-#       rho_t=rho_atacora$Time
-#       itn_cov = itn_atacora$Value1 
-#       itn_t =itn_atacora$Time
-#       irs_cov = irs_atacora$Value1 
-#       pseek1=irs_atacora$Value3
-#       irs_t =irs_atacora$Time
-#       irs <- approx(x = irs_t, y = irs_cov, xout = times, rule = 2)$y
-#       nu <- approx(x = tau_t, y = tau_a, xout = times, rule = 2)$y
-#       rho1 <- approx(x = rho_t, y = rho_a, xout = times, rule = 2)$y
-#       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
-#       itn_usage_2 <- approx(x = itn_t, y = itn_usage, xout = times, rule = 2)$y
-#       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-#       
-#       
-#       if (times>5840){
-#         prop_iptp=prop_iptp
-#       }
-#       else
-#       {
-#         prop_iptp=0
-#       }
-#       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-#       
-#       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#         S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#         E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#         E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#         E_adult3 + A_adult3 + R_adult3 +
-#         P_iptp0+P_iptp1+P_iptp2+P_iptp3
-#       
-#       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-#       #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       
-#       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       
-#       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
-#       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
-#       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
-#       dC_under2 = omega * (1 - p_a4) *(1-pseek)* E_under2 -gamma*C_under2-alpha2*C_under2-mu_h*C_under2-nu*C_under2+epsilon*Sev_under2
-#       dCt_under2=omega * (1 - p_a4) *pseek* E_under2 - tau * Ct_under2-alpha2*Ct_under2-mu_h*Ct_under2
-#       dSev_under2=nu*C_under2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_under2-alpha2*Sev_under2
-#       dH_under2=tau_sev*Sev_under2 - (r_sev+ mu_sev2 + mu_h)*H_under2-alpha2*H_under2
-#       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
-#       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
-#       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-#       # Children from two to five
-#       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
-#       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
-#       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
-#       dC_25 = omega1 * (1 - p_a) *(1-pseek)* E_25-gamma1*C_25-alpha1*C_25-mu_h*C_25+alpha2*C_under2+epsilon1*Sev_25-nu*C_25
-#       dCt_25=omega1 * (1 - p_a) *pseek* E_25 - tau * Ct_25-alpha1*Ct_25-mu_h*Ct_25+alpha2*Ct_under2
-#       dSev_25=nu*C_25 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_25-alpha1*Sev_25+alpha2*Sev_under2
-#       dH_25=tau_sev*Sev_25 - (r_sev1+ mu_sev2 + mu_h)*H_25-alpha1*H_25+alpha2*H_under2
-#       dT_25 = tau * Ct_25-r*T_25-alpha1*T_25-mu_h*T_25+alpha2*T_under2
-#       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
-#       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
-#       
-#       # Children from five to ten
-#       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
-#       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
-#       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
-#       dC_510 = omega1 * (1 - p_a) *(1-pseek)* E_510 -gamma1*C_510-alpha*C_510-mu_h*C_510+alpha1*C_25+epsilon1*Sev_510-nu*C_510
-#       dCt_510=omega1 * (1 - p_a) *pseek* E_510 - tau * Ct_510-alpha*Ct_510-mu_h*Ct_510+alpha1*Ct_25
-#       dSev_510=nu*C_510 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_510-alpha*Sev_510+alpha1*Sev_25
-#       dH_510=tau_sev*Sev_510 - (r_sev1+ mu_sev2 + mu_h)*H_510-alpha*H_510+alpha1*H_under2
-#       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
-#       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
-#       
-#       # Adults dynamics
-#       # Adult.
-#       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
-#       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
-#       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
-#       dC_adult <- omega * (1 - Pa0) *(1-pseek)* E_adult -gamma*C_adult-mu_h*C_adult+alpha*C_510+epsilon*Sev_adult-nu*C_adult
-#       dCt_adult=omega * (1 - p_a) *pseek* E_adult - tau * Ct_adult-mu_h*Ct_adult+alpha*Ct_under2
-#       dSev_adult=nu*C_adult - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult+alpha*Sev_under2
-#       dH_adult=tau_sev*Sev_adult - (r_sev+ mu_sev2 + mu_h)*H_adult+alpha*H_under2
-#       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
-#       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
-#       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-#       # Adult1
-#       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
-#       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
-#       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
-#       dCt_adult1=omega * (1 - p_a) *pseek* E_adult1 - tau * Ct_adult1-mu_h*Ct_adult1
-#       dSev_adult1=nu*C_adult1 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult1
-#       dH_adult1=tau_sev*Sev_adult1 - (r_sev+ mu_sev2 + mu_h)*H_adult1
-#       dT_adult1 <- tau * Ct_adult1 - r * T_adult1-mu_h*T_adult1
-#       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
-#       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
-#       
-#       # Adult2
-#       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
-#       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
-#       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
-#       dCt_adult2=omega * (1 - p_a) *pseek* E_adult2 - tau * Ct_adult2-mu_h*Ct_adult2
-#       dSev_adult2=nu*C_adult2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult2
-#       dH_adult2=tau_sev*Sev_adult2 - (r_sev+ mu_sev2 + mu_h)*H_adult2
-#       dT_adult2 <- tau * Ct_adult2 - r * T_adult2-mu_h*T_adult2
-#       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
-#       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
-#       
-#       # Adult3
-#       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
-#       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
-#       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
-#       dP_iptp3=r_iptp*prop_iptp*prop_pregnant*(R_adult2+E_adult3+A_adult3+R_adult3)-mu_h*P_iptp3-gamma_iptp*P_iptp3
-#       
-#       dCInc1=omega * (1 - p_a) *pseek* (E_under2+ E_25) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25)
-#       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
-#       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
-#       
-#       # Return the rates of change
-#       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
-#              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
-#              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
-#              dS_adult, dE_adult, dA_adult, dC_adult, dCt_adult, dSev_adult, dH_adult, dT_adult, dR_adult,dP_iptp0,
-#              dE_adult1, dA_adult1, dC_adult1,dCt_adult1, dSev_adult1, dH_adult1, dT_adult1, dR_adult1,dP_iptp1,
-#              dE_adult2, dA_adult2, dC_adult2, dCt_adult2, dSev_adult2, dH_adult2, dT_adult2, dR_adult2,dP_iptp2,
-#              dE_adult3, dA_adult3, dR_adult3,dP_iptp3,
-#              dCInc1, dCInc2,dIncidence))
-#       
-#     })
-#   }
-#   # For example, use parameters in your differential equations
-#   # Return the results (e.g., infection prevalence over time)
-#   # Solving the system of equations
-#   output <- ode(y = state, times = times, func = model, parms = params)
-#   
-#   # Convert output to data frame for easy handling
-#   output_df <- as.data.frame(output)
-#   
-#   # Convert time from days to years and add to the start year
-#   output_df <- output_df %>%
-#     mutate(year = start_year + (time / 365))
-#   
-#   
-#   
-#   # df1<-as_tibble(as.data.frame(output_df)) %>% 
-#   #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#   #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#   #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#   #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#   #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#   #            E_adult3 + A_adult3 + R_adult3 +
-#   #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#   #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-#   #   pivot_longer(names_to = "variable", cols = !1)
-#   
-#   # Agréger les données en années
-#   output_df_annual <- output_df %>%
-#     group_by(year = floor(start_year + (time / 365))) %>%
-#     summarize(across(-time, mean))
-#   # Tracer les données agrégées
-#   output_df_annual %>%
-#     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
-#     ggplot(aes(x = year, y = value, color = variable)) +
-#     geom_line() +
-#     facet_wrap(~ variable, scales = "free") +
-#     theme_minimal() +
-#     labs(title = "SEIR model (aggregated by year)", x = "Year", y = "Population")
-#   
-#   df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>% 
-#     mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#              S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#              S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#              S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#              E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#              E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#              E_adult3 + A_adult3 + R_adult3 +
-#              P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#                                                                                                                     S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
-#            IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
-#     pivot_longer(names_to = "variable", cols = !1)
-#   
-#   
-#   
-#   # df1<-df1 %>%
-#   #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-#   #   group_by(variable) %>%
-#   #   return(df1)
-#   
-#   df1_annual<-df1_annual %>%
-#     filter(variable %in% c("IncidenceRate1"))%>%filter(year >= 2010& year <= 2050) %>%
-#     group_by(variable) %>%
-#     return(df1_annual)
-# }
-# 
-# 
-# 
-# 
-# 
-# 
-# 
-# # Function to run the base model
-# run_scenario55 <- function(params) {
-#   model <- function(times, x, parms) {
-#     with(as.list(c(x, parms)), {
-#       # Seasonal SMC modifier
-#       #browser()
-#       tau_a=tau_atacora$Value4
-#       tau_t=tau_atacora$Time
-#       itn_usage= itn_atacora$Userate
-#       rho_a=rho_atacora$Value
-#       rho_t=rho_atacora$Time
-#       itn_cov = itn_atacora$Value1 
-#       itn_t =itn_atacora$Time
-#       irs_cov = irs_atacora$Value1 
-#       pseek1=irs_atacora$Value3
-#       irs_t =irs_atacora$Time
-#       irs <- approx(x = irs_t, y = irs_cov, xout = times, rule = 2)$y
-#       nu <- approx(x = tau_t, y = tau_a, xout = times, rule = 2)$y
-#       rho1 <- approx(x = rho_t, y = rho_a, xout = times, rule = 2)$y
-#       pseek <- approx(x = irs_t, y = pseek1, xout = times, rule = 2)$y
-#       itn_usage_2 <- approx(x = itn_t, y = itn_usage, xout = times, rule = 2)$y
-#       itn <- approx(x = itn_t, y = itn_cov, xout = times, rule = 2)$y
-#       
-#       
-#       if (times>5840){
-#         prop_iptp=prop_iptp
-#       }
-#       else
-#       {
-#         prop_iptp=0
-#       }
-#       seasonal_smc = smc_season(times) * prop_smc # Apply SMC only from July to October
-#       
-#       P<- S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#         S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#         S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#         S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#         E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#         E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#         E_adult3 + A_adult3 + R_adult3 +
-#         P_iptp0+P_iptp1+P_iptp2+P_iptp3
-#       
-#       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-#       #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
-#       
-#       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
-#       
-#       dS_under2 = mu_b*P-lambda_1 * S_under2+gamma_smc*P_smc2 - r_smc * seasonal_smc * S_under2+rho*R_under2-mu_h*S_under2-alpha2*S_under2
-#       dE_under2 = lambda_1 * S_under2 - omega * E_under2-alpha2*E_under2-mu_h*E_under2- r_smc * seasonal_smc * E_under2
-#       dA_under2 = omega * p_a * E_under2 - delta * A_under2+gamma*(C_under2)-alpha2*A_under2-mu_h*A_under2
-#       dC_under2 = omega * (1 - p_a4) *(1-pseek)* E_under2 -gamma*C_under2-alpha2*C_under2-mu_h*C_under2-nu*C_under2+epsilon*Sev_under2
-#       dCt_under2=omega * (1 - p_a4) *pseek* E_under2 - tau * Ct_under2-alpha2*Ct_under2-mu_h*Ct_under2
-#       dSev_under2=nu*C_under2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_under2-alpha2*Sev_under2
-#       dH_under2=tau_sev*Sev_under2 - (r_sev+ mu_sev2 + mu_h)*H_under2-alpha2*H_under2
-#       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
-#       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
-#       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-#       # Children from two to five
-#       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
-#       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
-#       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
-#       dC_25 = omega1 * (1 - p_a) *(1-pseek)* E_25-gamma1*C_25-alpha1*C_25-mu_h*C_25+alpha2*C_under2+epsilon1*Sev_25-nu*C_25
-#       dCt_25=omega1 * (1 - p_a) *pseek* E_25 - tau * Ct_25-alpha1*Ct_25-mu_h*Ct_25+alpha2*Ct_under2
-#       dSev_25=nu*C_25 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_25-alpha1*Sev_25+alpha2*Sev_under2
-#       dH_25=tau_sev*Sev_25 - (r_sev1+ mu_sev2 + mu_h)*H_25-alpha1*H_25+alpha2*H_under2
-#       dT_25 = tau * Ct_25-r*T_25-alpha1*T_25-mu_h*T_25+alpha2*T_under2
-#       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
-#       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
-#       
-#       # Children from five to ten
-#       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
-#       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
-#       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
-#       dC_510 = omega1 * (1 - p_a) *(1-pseek)* E_510 -gamma1*C_510-alpha*C_510-mu_h*C_510+alpha1*C_25+epsilon1*Sev_510-nu*C_510
-#       dCt_510=omega1 * (1 - p_a) *pseek* E_510 - tau * Ct_510-alpha*Ct_510-mu_h*Ct_510+alpha1*Ct_25
-#       dSev_510=nu*C_510 - (epsilon1 + tau_sev + mu_sev1 + mu_h)*Sev_510-alpha*Sev_510+alpha1*Sev_25
-#       dH_510=tau_sev*Sev_510 - (r_sev1+ mu_sev2 + mu_h)*H_510-alpha*H_510+alpha1*H_under2
-#       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
-#       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
-#       
-#       # Adults dynamics
-#       # Adult.
-#       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
-#       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
-#       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
-#       dC_adult <- omega * (1 - Pa0) *(1-pseek)* E_adult -gamma*C_adult-mu_h*C_adult+alpha*C_510+epsilon*Sev_adult-nu*C_adult
-#       dCt_adult=omega * (1 - p_a) *pseek* E_adult - tau * Ct_adult-mu_h*Ct_adult+alpha*Ct_under2
-#       dSev_adult=nu*C_adult - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult+alpha*Sev_under2
-#       dH_adult=tau_sev*Sev_adult - (r_sev+ mu_sev2 + mu_h)*H_adult+alpha*H_under2
-#       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
-#       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
-#       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-#       # Adult1
-#       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
-#       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
-#       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
-#       dCt_adult1=omega * (1 - p_a) *pseek* E_adult1 - tau * Ct_adult1-mu_h*Ct_adult1
-#       dSev_adult1=nu*C_adult1 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult1
-#       dH_adult1=tau_sev*Sev_adult1 - (r_sev+ mu_sev2 + mu_h)*H_adult1
-#       dT_adult1 <- tau * Ct_adult1 - r * T_adult1-mu_h*T_adult1
-#       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
-#       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
-#       
-#       # Adult2
-#       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
-#       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
-#       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
-#       dCt_adult2=omega * (1 - p_a) *pseek* E_adult2 - tau * Ct_adult2-mu_h*Ct_adult2
-#       dSev_adult2=nu*C_adult2 - (epsilon + tau_sev + mu_sev1 + mu_h)*Sev_adult2
-#       dH_adult2=tau_sev*Sev_adult2 - (r_sev+ mu_sev2 + mu_h)*H_adult2
-#       dT_adult2 <- tau * Ct_adult2 - r * T_adult2-mu_h*T_adult2
-#       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
-#       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
-#       
-#       # Adult3
-#       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
-#       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
-#       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
-#       dP_iptp3=r_iptp*prop_iptp*prop_pregnant*(R_adult2+E_adult3+A_adult3+R_adult3)-mu_h*P_iptp3-gamma_iptp*P_iptp3
-#       
-#       dCInc1=omega * (1 - p_a) *pseek* (E_under2+ E_25) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25)
-#       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
-#       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
-#       
-#       # Return the rates of change
-#       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
-#              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
-#              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
-#              dS_adult, dE_adult, dA_adult, dC_adult, dCt_adult, dSev_adult, dH_adult, dT_adult, dR_adult,dP_iptp0,
-#              dE_adult1, dA_adult1, dC_adult1,dCt_adult1, dSev_adult1, dH_adult1, dT_adult1, dR_adult1,dP_iptp1,
-#              dE_adult2, dA_adult2, dC_adult2, dCt_adult2, dSev_adult2, dH_adult2, dT_adult2, dR_adult2,dP_iptp2,
-#              dE_adult3, dA_adult3, dR_adult3,dP_iptp3,
-#              dCInc1, dCInc2,dIncidence))
-#       
-#     })
-#   }
-#   # For example, use parameters in your differential equations
-#   # Return the results (e.g., infection prevalence over time)
-#   # Solving the system of equations
-#   output <- ode(y = state, times = times, func = model, parms = params)
-#   
-#   # Convert output to data frame for easy handling
-#   output_df <- as.data.frame(output)
-#   
-#   # Convert time from days to years and add to the start year
-#   output_df <- output_df %>%
-#     mutate(year = start_year + (time / 365))
-#   
-#   
-#   
-#   # df1<-as_tibble(as.data.frame(output_df)) %>% 
-#   #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#   #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#   #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#   #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#   #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#   #            E_adult3 + A_adult3 + R_adult3 +
-#   #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#   #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#   #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-#   #   pivot_longer(names_to = "variable", cols = !1)
-#   
-#   # Agréger les données en années
-#   output_df_annual <- output_df %>%
-#     group_by(year = floor(start_year + (time / 365))) %>%
-#     summarize(across(-time, mean))
-#   # Tracer les données agrégées
-#   output_df_annual %>%
-#     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
-#     ggplot(aes(x = year, y = value, color = variable)) +
-#     geom_line() +
-#     facet_wrap(~ variable, scales = "free") +
-#     theme_minimal() +
-#     labs(title = "SEIR model (aggregated by year)", x = "Year", y = "Population")
-#   
-#   df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>% 
-#     mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-#              S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#              S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-#              S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-#              E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-#              E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-#              E_adult3 + A_adult3 + R_adult3 +
-#              P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510+Ct_25+Ct_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-#                                                                                                                     S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-#            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)),Inc22=c(0, diff(Incidence)),
-#            IncidenceRate2 = (Inc2 / P)*1000, IncidenceRate1 = (Inc1 / P)*1000, Inc22=(Inc22/P)*1000) %>% 
-#     pivot_longer(names_to = "variable", cols = !1)
-#   
-#   
-#   
-#   # df1<-df1 %>%
-#   #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-#   #   group_by(variable) %>%
-#   #   return(df1)
-#   
-#   df1_annual<-df1_annual %>%
-#     filter(variable %in% c("IncidenceRate1"))%>%filter(year >= 2010& year <= 2050) %>%
-#     group_by(variable) %>%
-#     return(df1_annual)
-#   
-# }
-# 
 
 
-# Function to run the base model
+# Run the reference case used to measure changes under the intervention scenarios.
 run_baseline5 <- function(params) {
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
-      # Seasonal SMC modifier
-      #browser()
       tau_a=tau_atacora$Value3
       tau_t=tau_atacora$Time
       itn_usage= itn_atacora$Userate
@@ -18649,7 +14368,6 @@ run_baseline5 <- function(params) {
         P_iptp0+P_iptp1+P_iptp2+P_iptp3
       
       Infectious= zeta_a1*A_510 + C_510+zeta_b*Ct_510+zeta_a1*A_25 + C_25+zeta_b*Ct_25+zeta_a*A_under2 +zeta_b*Ct_under2+ C_under2+ zeta_a*A_adult + C_adult+ zeta_b*Ct_adult+ zeta_a*A_adult1 + C_adult1+ zeta_b*Ct_adult1+zeta_a*A_adult2 + C_adult2+zeta_b*Ct_adult2+zeta_a*A_adult3+Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2
-      #seas <- 1 + amp * (cos(2 * pi * times / 365 - phi))^peak #+   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       seas <- (1 + amp1 * (cos(2 * pi * times / 365 - phi1))^peak +   amp2 * (cos(4* pi * times / 365 - phi2))^peak)
       
       lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
@@ -18665,7 +14383,6 @@ run_baseline5 <- function(params) {
       dT_under2 = tau * Ct_under2-r*T_under2-alpha2*T_under2-mu_h*T_under2
       dR_under2 = delta * A_under2+r*T_under2+r_sev*H_under2 -rho*R_under2-r_smc * seasonal_smc * R_under2-alpha2*R_under2-mu_h*R_under2
       dP_smc2= r_smc * seasonal_smc * S_under2-gamma_smc*P_smc2+r_smc * seasonal_smc * R_under2-mu_h*P_smc2+r_smc * seasonal_smc * E_under2
-      # Children from two to five
       dS_25 = -lambda_1 * S_25+gamma_smc*P_smc25 - r_smc * seasonal_smc * S_25+rho1*R_25-mu_h*S_25-alpha1*S_25+alpha2*S_under2
       dE_25 = lambda_1 * S_25 - omega1 * E_25-alpha1*E_25-mu_h*E_25- r_smc * seasonal_smc * E_25+alpha2*E_under2
       dA_25 = omega1 * p_a * E_25 - delta1 * A_25+gamma1*(C_25)-alpha1*A_25-mu_h*A_25+alpha2*A_under2
@@ -18677,7 +14394,6 @@ run_baseline5 <- function(params) {
       dR_25 = delta1 * A_25+r*T_25-rho1*R_25+r_sev1*H_25-r_smc * seasonal_smc * R_25-alpha1*R_25-mu_h*R_25+alpha2*R_under2
       dP_smc25= r_smc * seasonal_smc * S_25-gamma_smc*P_smc25+r_smc * seasonal_smc * R_25-mu_h*P_smc25+r_smc * seasonal_smc * E_25
       
-      # Children from five to ten
       dS_510 = -lambda_1 * S_510 +rho1*R_510-mu_h*S_510-alpha*S_510+alpha1*S_25
       dE_510 = lambda_1 * S_510 - omega1 * E_510-alpha*E_510-mu_h*E_510+alpha1*E_25
       dA_510 = omega1 * p_a * E_510 - delta1 * A_510+gamma1*(C_510)-alpha*A_510-mu_h*A_510+alpha1*A_25
@@ -18688,8 +14404,6 @@ run_baseline5 <- function(params) {
       dT_510 = tau * Ct_510-r*T_510-alpha*T_510-mu_h*T_510+alpha1*T_25
       dR_510 = delta1 * A_510+r*T_510-rho1*R_510+r_sev1*H_510-alpha*R_510-mu_h*R_510+alpha1*R_510
       
-      # Adults dynamics
-      # Adult.
       dS_adult <- -lambda_2*S_adult + alpha*S_510 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
       dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_510 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
       dA_adult <- omega*Pa0*E_adult + alpha*A_510 + gamma*(C_adult) - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -18700,7 +14414,6 @@ run_baseline5 <- function(params) {
       dT_adult <- tau*Ct_adult - r * T_adult - mu_h*T_adult + alpha*T_510
       dR_adult <- delta*A_adult + r * T_adult+r_sev*H_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_510+ gamma_iptp*P_iptp1
       dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-      # Adult1
       dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
       dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*(C_adult1)-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
       dC_adult1 <- omega * (1 - Pa1)*(1-pseek)* E_adult1 -gamma*C_adult1-mu_h*C_adult1+epsilon*Sev_adult1-nu*C_adult1
@@ -18711,7 +14424,6 @@ run_baseline5 <- function(params) {
       dR_adult1 <- delta * A_adult1 +r_sev*H_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
       dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
       
-      # Adult2
       dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
       dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*(C_adult2)-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
       dC_adult2 <- omega * (1 - Pa2) *(1-pseek)* E_adult2 - gamma * C_adult2-mu_h*C_adult2+epsilon*Sev_adult2-nu*C_adult2
@@ -18722,7 +14434,6 @@ run_baseline5 <- function(params) {
       dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
       dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
       
-      # Adult3
       dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
       dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
       dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -18732,7 +14443,6 @@ run_baseline5 <- function(params) {
       dCInc2=omega * (1 - p_a) *pseek* (E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2) + omega * (1 - p_a) *(1-pseek)*(E_under2+ E_25+ E_510+ E_adult+ E_adult1+ E_adult2)
       dIncidence<-tau * (Ct_under2+Ct_25+Ct_510+Ct_adult+Ct_adult1+Ct_adult2)+tau_sev*(Sev_under2+Sev_25+Sev_510+Sev_adult+Sev_adult1+Sev_adult2)
       
-      # Return the rates of change
       list(c(dS_under2, dE_under2, dA_under2, dC_under2,dCt_under2, dSev_under2, dH_under2, dT_under2, dR_under2,dP_smc2,
              dS_25, dE_25,  dA_25,  dC_25, dCt_25, dSev_25, dH_25, dT_25,  dR_25, dP_smc25,
              dS_510, dE_510, dA_510, dC_510 ,dCt_510, dSev_510, dH_510, dT_510, dR_510,
@@ -18744,38 +14454,19 @@ run_baseline5 <- function(params) {
       
     })
   }
-  # For example, use parameters in your differential equations
-  # Return the results (e.g., infection prevalence over time)
-  # Solving the system of equations
   output <- ode(y = state, times = times, func = model, parms = params)
   
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(output)
   
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>%
     mutate(year = start_year + (time / 365))
   
   
   
-  # df1<-as_tibble(as.data.frame(output_df)) %>% 
-  #   mutate(P= S_under2 + E_under2 + A_under2 + C_under2 +Ct_under2+ Sev_under2+ H_under2+ T_under2 + R_under2 +P_smc2+
-  #            S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #            S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510 +
-  #            S_adult + E_adult + A_adult + C_adult+ Ct_adult+Sev_adult+H_adult+ T_adult + R_adult+ 
-  #            E_adult1 + A_adult1 + C_adult1 + Ct_adult1+Sev_adult1+H_adult1+T_adult1 + R_adult1 +
-  #            E_adult2 + A_adult2 + C_adult2 + Ct_adult2+Sev_adult2+H_adult2+T_adult2 + R_adult2 +
-  #            E_adult3 + A_adult3 + R_adult3 +
-  #            P_iptp0+P_iptp1+P_iptp2+P_iptp3, Prevalence=100*(C_25+A_25+C_510+A_510+Sev_25+Sev_510)/(S_25 + E_25 + A_25 + C_25 + Ct_25+ Sev_25+ H_25 +T_25 + R_25 +P_smc25+
-  #                                                                                                      S_510 + E_510 + A_510 + C_510+Ct_510+Sev_510+H_510 + T_510 + R_510),
-  #          Inc1 = (c(0, diff(CInc1))/P)*1000, Inc2 = (c(0, diff(CInc2))/P)*1000, Inc22=((c(0, diff(Incidence)))/P)*1000) %>% 
-  #   pivot_longer(names_to = "variable", cols = !1)
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
-  # Tracer les données agrégées
   output_df_annual %>%
     pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
     ggplot(aes(x = year, y = value, color = variable)) +
@@ -18800,10 +14491,6 @@ run_baseline5 <- function(params) {
   
   
   
-  # df1<-df1 %>%
-  #   filter(variable %in% c("Inc22"))%>%filter(time >= 6935& time <= 20075) %>%
-  #   group_by(variable) %>%
-  #   return(df1)
   
   df1_annual<-df1_annual %>%
     filter(variable %in% c("IncidenceRate1"))%>%filter(year >= 2010& year <= 2050) %>%
@@ -18812,67 +14499,35 @@ run_baseline5 <- function(params) {
   
 }
 
-# Combine results into a data frame for plotting
 results_df1 <- data.frame(
   Time = run_baseline5(parameters)$year,  # Assuming year is in the Time results
   Baseline = run_baseline5(parameters)$value,
-  #Scenario_1 = run_scenario15(parameters)$value,
   Scenario_2 = run_scenario25(parameters)$value,
   Scenario_3 = run_scenario35(parameters)$value,
-  #Scenario_4 = run_scenario45(parameters)$value,
-  #Scenario_5 = run_scenario55(parameters)$value,
-  # Example uncertainty ranges (adjust based on your data)
   Baseline_Lower = run_baseline5(parameters)$value * 0.90,  # 5% lower
   Baseline_Upper = run_baseline5(parameters)$value * 1.10,  # 5% upper
-  #Scenario_1_Lower = run_scenario15(parameters)$value * 0.90,
-  #Scenario_1_Upper = run_scenario15(parameters)$value * 1.10,
   Scenario_2_Lower = run_scenario25(parameters)$value * 0.90,
   Scenario_2_Upper = run_scenario25(parameters)$value * 1.10,
   Scenario_3_Lower = run_scenario35(parameters)$value * 0.90,
   Scenario_3_Upper = run_scenario35(parameters)$value * 1.10
-  #Scenario_4_Lower = run_scenario45(parameters)$value * 0.90,
-  #Scenario_4_Upper = run_scenario45(parameters)$value * 1.10,
-  #Scenario_5_Lower = run_scenario55(parameters)$value * 0.90,
-  #Scenario_5_Upper = run_scenario55(parameters)$value * 1.10
 )
-# Filter scenarios after 2025
-#scenario1_after2025 <- results_df1 %>% filter(Time >= 2010)
 scenario2_after2025 <- results_df1 %>% filter(Time >= 2010)
 scenario3_after2025 <- results_df1 %>% filter(Time >= 2010)
-#scenario4_after2025 <- results_df1 %>% filter(Time >= 2010)
-#scenario5_after2025 <- results_df1 %>% filter(Time >= 2010)
-# Create the plot for Inc2 values with custom colors and shading
 ggplot(results_df1, aes(x = Time)) +
   
-  # Baseline ribbon
   geom_ribbon(aes(ymin = Baseline_Lower, ymax = Baseline_Upper, fill = "Baseline"), alpha = 0.2, show.legend = FALSE) +
   
-  # Scenario ribbons (after 2025 only)
-  #geom_ribbon(data = scenario1_after2025, aes(ymin = Scenario_1_Lower, ymax = Scenario_1_Upper, fill = "Scenario 1: ITN+ACT"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(data = scenario2_after2025, aes(ymin = Scenario_2_Lower, ymax = Scenario_2_Upper, fill = "Scenario 2: ITN+IPTp"), alpha = 0.2, show.legend = FALSE) +
   geom_ribbon(data = scenario3_after2025, aes(ymin = Scenario_3_Lower, ymax = Scenario_3_Upper, fill = "Scenario 3: ITN+SMC"), alpha = 0.2, show.legend = FALSE) +
-  #geom_ribbon(data = scenario4_after2025, aes(ymin = Scenario_4_Lower, ymax = Scenario_4_Upper, fill = "Scenario 4: IRS"), alpha = 0.2, show.legend = FALSE) +
-  #geom_ribbon(data = scenario5_after2025, aes(ymin = Scenario_5_Lower, ymax = Scenario_5_Upper, fill = "Scenario 5: ITN+ACT+SMC+IPTp+IRS"), alpha = 0.2, show.legend = FALSE) +
   
-  # Lines
   geom_line(aes(y = Baseline, color = "Baseline"), linewidth = 0.7) +
-  #geom_line(data = scenario1_after2025, aes(y = Scenario_1, color = "Scenario 1: ITN+ACT"), linewidth = 0.7) +
   geom_line(data = scenario2_after2025, aes(y = Scenario_2, color = "Scenario 2: ITN"), linewidth = 0.7) +
   geom_line(data = scenario3_after2025, aes(y = Scenario_3, color = "Scenario 3: ITN+SMC"), linewidth = 0.7) +
-  #geom_line(data = scenario4_after2025, aes(y = Scenario_4, color = "Scenario 4: IRS"), linewidth = 0.7) +
-  #geom_line(data = scenario5_after2025, aes(y = Scenario_5, color = "Scenario 5: ITN+ACT+IPTp+IRS"), linewidth = 0.7) +
   
   geom_point(aes(y = Baseline, color = "Baseline"), size = 1.5) +
-  #geom_point(data = scenario1_after2025, aes(y = Scenario_1, color = "Scenario 1: ITN+ACT"), size = 1.5) +
   geom_point(data = scenario2_after2025, aes(y = Scenario_2, color = "Scenario 2: ITN"), size = 1.5) +
   geom_point(data = scenario3_after2025, aes(y = Scenario_3, color = "Scenario 3: ITN+SMC"), size = 1.5) +
-  #geom_point(data = scenario4_after2025, aes(y = Scenario_4, color = "Scenario 4: IRS"), size = 1.5) +
-  #geom_point(data = scenario5_after2025, aes(y = Scenario_5, color = "Scenario 5: ITN+ACT+IPTp+IRS"), size = 1.5) +
-  # Observed data
-  #geom_point(data = observed5, aes(x = year, y = incidence, colour = "Observed incidence"), size = 2) +
-  #geom_line(data = observed5, aes(x = year, y = incidence, colour = "Observed incidence"), size = 1) +
   
-  # Labels and styling
   labs(
     title = "Malaria Incidence Rate (Estimate of clinical cases among CU5): Baseline vs Scenarios in Atacora Region",
     x = "Time (years)",
@@ -18882,20 +14537,13 @@ ggplot(results_df1, aes(x = Time)) +
   ) +
   scale_color_manual(values = c(
     "Baseline" = "#1f77b4",
-    #"Scenario 1: ITN+ACT" = "#ff7f0e",
     "Scenario 2: ITN" = "#2ca02c",
     "Scenario 3: ITN+SMC" = "#d62728"
-    #"Scenario 4: IRS" = "purple",
-    #"Scenario 5: ITN+ACT+IPTp+IRS" = "#8c564b",
-    #"Observed incidence" = "black"
   )) +
   scale_fill_manual(values = c(
     "Baseline" = "#1f77b4",
-    #"Scenario 1: ITN" = "#ff7f0e",
     "Scenario 2: ITN" = "#2ca02c",
     "Scenario 3: ITN+SMC" = "#d62728"
-    #"Scenario 4: IRS" = "purple",
-    #"Scenario 5: ITN+ACT+IPTp+IRS" = "#8c564b"
   )) +
   theme_minimal() +
   theme(
@@ -18919,9 +14567,6 @@ library(scales)
 
 p_atacora_cu5 <- ggplot(results_df1, aes(x = Time)) +
   
-  #----------------------------------------------------------
-# 95% uncertainty intervals
-#----------------------------------------------------------
 
 geom_ribbon(
   aes(
@@ -18960,9 +14605,6 @@ geom_ribbon(
     show.legend = FALSE
   ) +
   
-  #----------------------------------------------------------
-# Model trajectories
-#----------------------------------------------------------
 
 geom_line(
   aes(
@@ -18992,9 +14634,6 @@ geom_line(
     linewidth = 1.2
   ) +
   
-  #----------------------------------------------------------
-# Annual model estimates
-#----------------------------------------------------------
 
 geom_point(
   aes(
@@ -19024,9 +14663,6 @@ geom_point(
     size = 2.6
   ) +
   
-  #----------------------------------------------------------
-# Labels
-#----------------------------------------------------------
 
 labs(
   x = "Year",
@@ -19035,9 +14671,6 @@ labs(
   fill = NULL
 ) +
   
-  #----------------------------------------------------------
-# Colours
-#----------------------------------------------------------
 
 scale_colour_manual(
   values = c(
@@ -19060,9 +14693,6 @@ scale_colour_manual(
     )
   ) +
   
-  #----------------------------------------------------------
-# Axes
-#----------------------------------------------------------
 
 scale_y_continuous(
   limits = c(0, NA),
@@ -19078,9 +14708,6 @@ scale_y_continuous(
     expand = expansion(mult = c(0.01, 0.01))
   ) +
   
-  #----------------------------------------------------------
-# Legend
-#----------------------------------------------------------
 
 guides(
   colour = guide_legend(
@@ -19094,9 +14721,6 @@ guides(
   fill = "none"
 ) +
   
-  #----------------------------------------------------------
-# PLOS ONE publication theme
-#----------------------------------------------------------
 
 theme_classic(base_size = 12) +
   
@@ -19182,11 +14806,12 @@ ggsave(
 )
 
 # ---- atacorasuite.R ----
+# Continue the Atacora calibration with numerical optimisation and ABC rejection sampling.
 
-# Loss function to minimize the difference between observed and model-predicted cases for patch 1
 clinic<-as.integer(clinic_2010_2018)
 clinic1<-as.integer(clinic1_2010_2018)
 
+# Solve the model with the trial parameters and compare the simulated incidence with the observed series.
 L1_patch1 <- function(fit_parms_patch1, times, Inc2, initial_conditions, fixed_parms_patch1) {
   parms <- c(fit_parms_patch1, fixed_parms_patch1)
   out <- ode(y = state, times = times, func = model, parms = parms)
@@ -19208,6 +14833,7 @@ L1_patch1 <- function(fit_parms_patch1, times, Inc2, initial_conditions, fixed_p
       Prevalence = 100 * (C_25 + A_25 + C_510 + A_510) / 
         (S_25 + E_25 + A_25 + C_25 + T_25 + R_25 + P_smc25 +
            S_510 + E_510 + A_510 + C_510 + T_510 + R_510),
+      # Take differences of the cumulative counters to get new events per time step. Start the series at zero.
       Inc1 = c(0, diff(CInc1)), 
       Inc2 = c(0, diff(CInc2)),
       Inc22 = c(0, diff(Incidence)),  
@@ -19217,13 +14843,12 @@ L1_patch1 <- function(fit_parms_patch1, times, Inc2, initial_conditions, fixed_p
     pivot_longer(names_to = "variable", cols = -1) %>% 
     filter(year >= 2010 & year <= 2018)
   
-  # Extraction de la colonne Inc22
   odeI_patch1 <- simulated %>% filter(variable == "Inc22") %>% pull(value)
   
   ode2 <- simulated %>% filter(variable == "Prevalence") %>% pull(value)
+  # Use the modelled counts as the Poisson means for the observed clinical counts.
   l1<- dpois(clinic, lambda = odeI_patch1, log = TRUE)
   l2<- dpois(clinic1, lambda = ode2, log = TRUE)
-  # l1<- dnbinom(clinic,size= 2,  mu = odeI_patch1, log = TRUE)
   print(list(odeI_patch1 = odeI_patch1, ode2=ode2, l2=l2, l1 = l1))
   likelihood=l1+l2
   return(-sum(likelihood))
@@ -19231,16 +14856,13 @@ L1_patch1 <- function(fit_parms_patch1, times, Inc2, initial_conditions, fixed_p
 
 
 
-#lower<- c(0.15000000, 0.20000000, 0.450000000, 0.450000000, 0.05000000 , 0.28333333, 2.00000000, 0.15000000, 0.005000000, 0.01666667)
-#upper<- c(1, 1, 1, 1, 1, 1, 10, 1, 1, 1)
 upper <- rep(Inf, 10)
 lower <- rep(0, 10)
-# Define which parameters to fit and which to keep fixed for patch 1
 fit_parms_patch1 <- parameters[35:44] # Only adjust specific parameters for patch 1
 fixed_parms_patch1 <- parameters[1:34] # Keep the remaining parameters fixed
 
 
-# Perform optimization for patch 1
+# Search for fitted parameter values while holding the fixed parameters at their specified values.
 optim_result_patch1 <- optim(
   set.seed(123),
   par = fit_parms_patch1,
@@ -19264,15 +14886,12 @@ optim_result_patch1 <- optim(
   fixed_parms = fixed_parms_patch1
 )
 
-# Extract optimized parameters for patch 1
 optimized_fit_parms_patch1 <- optim_result_patch1$par
 
-# Combine optimized fitted parameters with the fixed ones
+# Put the fitted and fixed values back into one vector for the next model run.
 optimized_parms_patch1 <- c(optimized_fit_parms_patch1, fixed_parms_patch1)
-# Print the optimized parameters for patch 1
 print(optimized_parms_patch1)
 
-# Check the loss value with optimized parameters for patch 1
 loss_value_patch1 <- L1_patch1(
   fit_parms = optimized_fit_parms_patch1, 
   times = times, 
@@ -19282,10 +14901,8 @@ loss_value_patch1 <- L1_patch1(
 )
 print(loss_value_patch1)
 
-# Solve the ODEs for patch 1 using the optimized parameters
 output_patch1 <- ode(y = state, times = times, func = model, parms = optimized_parms_patch1)
 
-#output_patch1 <- ode(y = state, times = times, func = model, parms = parameters, method = "lsoda", atol = 1e-6, rtol = 1e-6)
 
 output_fit <- as.data.frame(output_patch1)
 
@@ -19357,8 +14974,7 @@ df1_fit_annual %>%
 
 
 library(triangle)
-# Data fitting for patch 1
-#Parameter Setting
+# Draw trial parameter values from the triangular distributions.
 make_params <- function(BR = rtriangle(1, 0.0001, 0.90, 0.0394), 
                         itn_eff=rtriangle(1, 0.001, 0.9, 0.5),
                         irs_eff=rtriangle(1, 0.001, 0.9, 0.7),
@@ -19402,21 +15018,19 @@ make_params <- function(BR = rtriangle(1, 0.0001, 0.90, 0.0394),
                             omega=omega, prop_iptp=prop_iptp, prop_pregnant=prop_pregnant, delta=delta, gamma=gamma, tau=tau
   )
   return(list(fixed = fixed_params, calibrated = calibrated_params))}
-# Function to calculate distance between observed and simulated data
+# Compare observed and simulated values only for years present in both series.
 calculate_distance <- function(observed, simulated) {  common_year <- intersect(observed$year, simulated$year)
 observed <- observed[observed$year %in% common_year, ]
 simulated <- simulated[simulated$year %in% common_year, ]
 rmse <- sum(sqrt(((observed$incidence - simulated$Inc2)^2)))
 return(rmse)}
 
-# Function to run model and calculate distance
 run_model_and_calculate_distance <- function(parameters) {
+  # Solve the model from the initial state using the parameters for this run.
   output  <- ode(times = times, y = state, func = model, parms = parameters)
   output_df <- as.data.frame(output) 
-  # Convert time from days to years and add to the start year
   output_df <- output_df %>% mutate(year = as.numeric(start_year + (time / 365)))
   
-  # Agréger les données en années
   output_df_annual <- output_df %>%
     group_by(year = floor(start_year + (time / 365))) %>%
     summarize(across(-time, mean))
@@ -19434,39 +15048,32 @@ run_model_and_calculate_distance <- function(parameters) {
   
   distance <- calculate_distance(observed, simulated)
   return(distance)}
-# ABC rejection sampling with iteration calculations
+# Keep the proposed parameter sets whose distance is below the tolerance.
 abc_rejection <- function(n_samples, epsilon) {
   accepted_params <- list()
   accepted_distances <- numeric()
   for (i in 1:n_samples) {
     params <- make_params()   
-    # Combine fixed and calibrated parameters
     all_params <- c(params$fixed, params$calibrated)   
     distance <- run_model_and_calculate_distance(all_params)
     if (!is.na(distance) && distance <= epsilon) {
       accepted_params[[length(accepted_params) + 1]] <- all_params
       accepted_distances <- c(accepted_distances, distance)
     }
-    # Logging progress every 10 iterations
     if (i %% 10 == 0) {
       cat("Completed", i, "iterations\n")
     } }
   return(list(params = accepted_params, distances = accepted_distances))
 }
 set.seed(123)
-# Run ABC
 abc_results <- abc_rejection(n_samples = 100, epsilon = 1000000)
 
-# Solving the system of equations
 output_fit<- ode(y = state, times = times, func = model, parms = abc_results$params[[1]])
 
-# Convert output to data frame for easy handling
 output_fit <- as.data.frame(output_fit)
 
-# Convert time from days to years and add to the start year
 output_fit <- output_fit %>%
   mutate(year = start_year + (time / 365))
-# Agréger les données en années
 output_fit_annual <- output_fit %>%
   group_by(year = floor(start_year + (time / 365))) %>%
   summarize(across(-time, mean))
@@ -19518,18 +15125,13 @@ df1_fit_annual %>%
 
 
 
-# Data fitting for patch 1
 clinic<-as.numeric(clinical_data_atacora$Clinical_cases)
 
-# Loss function to minimize the difference between observed and model-predicted cases for patch 1
 L1_patch1 <- function(fit_parms_patch1, times, Inc2, initial_conditions, fixed_parms_patch1) {
   
-  # Combine fixed parameters with the parameters to be fitted
   parms <- c(fit_parms_patch1, fixed_parms_patch1)
   
-  # Solve the ODE with updated parameters
   out <- ode(y = state, times = times, func = model, parms = parms)
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(out)
   
   output_df <- output_df %>% mutate(year = as.numeric(start_year + (time / 365)))
@@ -19550,19 +15152,15 @@ L1_patch1 <- function(fit_parms_patch1, times, Inc2, initial_conditions, fixed_p
            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)))
   simulated  <- simulated %>% filter(year >= 2010 & year <= 2018)
   
-  # Extract the results for patch 1
   odeI_patch1 <- simulated$Inc2
-  # Calculate the residuals for patch 1
   res <- (Inc2 - odeI_patch1)
   return(sum(res^2))
 }
 
-# Define which parameters to fit and which to keep fixed for patch 1
 fit_parms_patch1 <- parameters1[7:35] # Only adjust specific parameters for patch 1
 fixed_parms_patch1 <- parameters1[1:6] # Keep the remaining parameters fixed
 
 
-# Perform optimization for patch 1
 optim_result_patch1 <- optim(
   par = fit_parms_patch1,
   fn = L1_patch1,
@@ -19574,15 +15172,11 @@ optim_result_patch1 <- optim(
   control = list(maxit = 500)
 )
 
-# Extract optimized parameters for patch 1
 optimized_fit_parms_patch1 <- optim_result_patch1$par
 
-# Combine optimized fitted parameters with the fixed ones
 optimized_parms_patch1 <- c(optimized_fit_parms_patch1, fixed_parms_patch1)
-# Print the optimized parameters for patch 1
 print(optimized_parms_patch1)
 
-# Check the loss value with optimized parameters for patch 1
 loss_value_patch1 <- L1_patch1(
   fit_parms = optimized_fit_parms_patch1, 
   times = times, 
@@ -19592,7 +15186,6 @@ loss_value_patch1 <- L1_patch1(
 )
 print(loss_value_patch1)
 
-# Solve the ODEs for patch 1 using the optimized parameters
 output_patch1 <- ode(y = state, times = times, func = model, parms = optimized_parms_patch1)
 output_fit <- as.data.frame(output_patch1)
 
@@ -19647,12 +15240,8 @@ df1_fit_annual %>%
 
 
 
-#########################Sensitivity analysis based on Inc2
-# Function to evaluate the model's Inc2 for a given set of parameters
 evaluate_incidence <- function(parms, initial_conditions, times) {
-  # Solve the ODE with updated parameters
   out <- ode(y = state, times = times, func = model, parms = parms)
-  # Convert output to data frame for easy handling
   output_df <- as.data.frame(out)
   
   output_df <- output_df %>% mutate(year = as.numeric(start_year + (time / 365)))
@@ -19677,28 +15266,21 @@ evaluate_incidence <- function(parms, initial_conditions, times) {
   return(simulated$Prevalence)
 }
 
-# Base Inc2 with the current optimized parameters and initial conditions
 base_inc2 <- evaluate_incidence(parameters, state, times)
 
-# Sensitivity analysis
 sensitivity_results <- data.frame(Parameter = names(parameters), Sensitivity = NA)
 
-# Define perturbation percentage
 perturbation <- 0.1
 
 for (i in seq_along(parameters)) {
-  # Perturb each parameter slightly
   perturbed_params <- parameters
   perturbed_params[i] <- parameters[i] * (1 + perturbation)
   
-  # Evaluate the Inc2 with the perturbed parameter
   perturbed_inc2 <- evaluate_incidence(perturbed_params, state, times)
   
-  # Calculate sensitivity as the percentage change in Inc2
   sensitivity_results$Sensitivity[i] <- mean((perturbed_inc2 - base_inc2) / base_inc2 * 100, na.rm = TRUE)
 }
 
-# Plot sensitivity results
 library(ggplot2)
 
 ggplot(sensitivity_results, aes(x = reorder(Parameter, Sensitivity), y = Sensitivity)) +
@@ -19733,13 +15315,11 @@ ggplot(sensitivity_results, aes(x = reorder(Parameter, Sensitivity), y = Sensiti
 
 
 
-# Load required libraries
 library(lhs)          # For Latin Hypercube Sampling
 library(deSolve)      # For solving ODE
 library(dplyr)        # For data manipulation
 library(ggplot2)      # For visualization
 
-# Define ranges for the parameters (perturbation ±10%)
 parameter_ranges <- list(
   peak = c(parameters["peak"] * 0.9, parameters["peak"] * 1.1),
   BR = c(parameters["BR"] * 0.9, parameters["BR"] * 1.1),
@@ -19748,30 +15328,23 @@ parameter_ranges <- list(
   Pa0 = c(parameters["Pa0"] * 0.9, parameters["Pa0"] * 1.1)
 )
 
-# Number of samples
 num_samples <- 1000
 
-# Latin Hypercube Sampling to generate parameter sets
 lhs_sample <- randomLHS(num_samples, length(parameter_ranges))
 
-# Scale LHS samples to parameter ranges
 sampled_parameters <- as.data.frame(
   mapply(function(range, values) {
     range[1] + values * (range[2] - range[1])
   }, parameter_ranges, split(lhs_sample, col(lhs_sample)))
 )
 
-# Rename columns to match parameter names
 colnames(sampled_parameters) <- names(parameter_ranges)
 
-# Function to evaluate model with a set of parameters
 evaluate_model <- function(param_set, state, times) {
   params <- parameters
   params[names(param_set)] <- param_set
-  # Solve the model
   out <- ode(y = state, times = times, func = model, parms = params)
   output_df <- as.data.frame(out)
-  # Calculate annual Inc2
   output_df <- output_df %>%
     mutate(year = floor(start_year + (time / 365))) %>%
     group_by(year) %>%
@@ -19779,18 +15352,14 @@ evaluate_model <- function(param_set, state, times) {
   return(mean(output_df$Inc2, na.rm = TRUE))  # Return the average incidence
 }
 
-# Run simulations for all sampled parameter sets
 results <- apply(sampled_parameters, 1, function(param_set) {
   evaluate_model(param_set, state, times)
 })
 
-# Combine parameter sets with results
 sensitivity_data <- cbind(sampled_parameters, Inc2 = results)
 
-# Visualization: Pairwise scatterplots
 pairs(sensitivity_data, main = "Multivariate Sensitivity Analysis")
 
-# Visualization: Correlation heatmap
 library(corrplot)
 cor_matrix <- cor(sensitivity_data)
 corrplot(cor_matrix, method = "circle")
@@ -19819,13 +15388,11 @@ corrplot(cor_matrix, method = "circle")
 
 
 
-# Load required libraries
 library(lhs)          # For Latin Hypercube Sampling
 library(deSolve)      # For solving ODE
 library(dplyr)        # For data manipulation
 library(ggplot2)      # For visualization
 
-# Define ranges for the parameters (perturbation ±10%)
 parameter_ranges <- list(
   mu_h = c(parameters["mu_h"] * 0.9, parameters["mu_h"] * 1.1),
   mu_b = c(parameters["mu_b"] * 0.9, parameters["mu_b"] * 1.1),
@@ -19864,30 +15431,23 @@ parameter_ranges <- list(
   r = c(parameters["r"] * 0.9, parameters["r"] * 1.1)
 )
 
-# Number of samples
 num_samples <- 1000
 
-# Latin Hypercube Sampling to generate parameter sets
 lhs_sample <- randomLHS(num_samples, length(parameter_ranges))
 
-# Scale LHS samples to parameter ranges
 sampled_parameters <- as.data.frame(
   mapply(function(range, values) {
     range[1] + values * (range[2] - range[1])
   }, parameter_ranges, split(lhs_sample, col(lhs_sample)))
 )
 
-# Rename columns to match parameter names
 colnames(sampled_parameters) <- names(parameter_ranges)
 
-# Function to evaluate model with a set of parameters
 evaluate_model <- function(param_set, state, times) {
   params <- parameters
   params[names(param_set)] <- param_set
-  # Solve the model
   out <- ode(y = state, times = times, func = model, parms = params)
   output_df <- as.data.frame(out)
-  # Calculate annual Inc2
   output_df <- output_df %>%
     mutate(year = floor(start_year + (time / 365))) %>%
     group_by(year) %>%
@@ -19895,26 +15455,21 @@ evaluate_model <- function(param_set, state, times) {
   return(mean(output_df$Inc2, na.rm = TRUE))  # Return the average incidence
 }
 
-# Run simulations for all sampled parameter sets
 results <- apply(sampled_parameters, 1, function(param_set) {
   evaluate_model(param_set, state, times)
 })
 
-# Combine parameter sets with results
 sensitivity_data <- cbind(sampled_parameters, Inc2 = results)
 
-# Visualization: Pairwise scatterplots
 pairs(sensitivity_data, main = "Multivariate Sensitivity Analysis")
 dev.list()  # Check active devices
 dev.off()   # Close all active devices, if necessary
-# Visualization: Correlation heatmap
 library(corrplot)
 cor_matrix <- cor(sensitivity_data)
 corrplot(cor_matrix, method = "circle")
 
 library(corrplot)
 
-# Enhanced correlation heatmap with vibrant colors
 corrplot(
   cor_matrix,
   method = "color",                        # Use full tiles instead of circles
@@ -19929,17 +15484,17 @@ corrplot(
 
 
 # ---- poisson_atacora.R ----
-# Load necessary library
+# Fit the model to the Atacora clinical counts with a Poisson likelihood.
 library(deSolve)
 library(readxl)
 library(tidyverse)
 library(readxl)
+# Read the Atacora net coverage input. The other intervention inputs are read where they are used.
 itn_atacora <- read_excel("itn-atacora.xlsx")
-# Parameters of the model
+# Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
   mu_h=2.289863e-05,
   mu_b=0.0000947,
-  #mu_b=0.000947,
   gamma = 1/5,       
   delta = 0.01,      
   rho=1/30,
@@ -19984,16 +15539,15 @@ parameters <- c(
 )
 
 
-# Initial state variables
+# Set the initial sizes of the human and mosquito compartments before solving the model.
 state <- c(
   S_under5 = 139719.2, E_under5 = 10000, A_under5 = 10000, C_under5 = 10000, T_under5 = 10000, R_under5 = 10000,P_smc=0,
   S_adult = 428524, E_adult = 10000, A_adult = 10000, C_adult = 100000, T_adult = 10000, R_adult = 10000,P_iptp0=0,
   E_adult1 = 0, A_adult1 = 10000, C_adult1 = 100000, T_adult1 = 0, R_adult1 = 0,P_iptp1=0,
   E_adult2 = 0, A_adult2 = 10000, C_adult2 = 100000, T_adult2 = 0, R_adult2 = 0,P_iptp2=0,
   E_adult3 = 0, A_adult3 = 10000, R_adult3 = 10000,P_iptp3=0,CInc1=0, CInc2=0, Incidence=0)
-# Define a function that applies SMC only during July to October
+# Turn seasonal malaria chemoprevention on only during the scheduled part of the year.
 smc_season <- function(time) {
-  # Convert time to a yearly cycle (0 to 365)
   day_of_year <- time %% 365
   if (day_of_year >= 180 && day_of_year <= 300) {
     return(1)  # SMC is active during July to October
@@ -20001,12 +15555,11 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
+# Read the indoor residual spraying coverage for Atacora.
 irs_atacora <- read_excel("irs_atacora.xlsx")
-# Model equations
+# Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
-    # Seasonal SMC modifier
-    #browser()
     itn_cov = itn_atacora$Value1 
     itn_t =itn_atacora$Time
     irs_cov = irs_atacora$Value1 
@@ -20041,9 +15594,6 @@ model <- function(times, x, parms) {
     lambda_1 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
     lambda_2 = seas*(1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff)*(a^2*b*c*m*Infectious/P)/(a*c*Infectious/P+mu_m)*(gamma_m/(gamma_m+mu_m))
     
-    #lambda_2 = seas * (((1 - itn * itn_eff * itn_usage_2) * (1 - irs * irs_eff) * Infectious * BR) / P)
-    #lambda_1 = seas * (((1 - itn * itn_eff * itn_usage_1) * (1 - irs * irs_eff) * Infectious * BR) / P)
-    # Children under five dynamics
     dS_under5 = mu_b*P-lambda_1 * S_under5 - r_smc * seasonal_smc * S_under5+gamma_smc*P_smc+rho*R_under5-mu_h*S_under5-alpha*S_under5
     dE_under5 = lambda_1 * S_under5 - omega * E_under5-alpha*E_under5-mu_h*E_under5- r_smc * seasonal_smc * E_under5
     dA_under5 = omega * p_a * E_under5 - delta * A_under5+gamma*C_under5-alpha*A_under5-mu_h*A_under5
@@ -20051,8 +15601,6 @@ model <- function(times, x, parms) {
     dT_under5 = tau * C_under5-r*T_under5-alpha*T_under5-mu_h*T_under5
     dR_under5 = delta * A_under5+r*T_under5-rho*R_under5-r_smc * seasonal_smc * R_under5-alpha*R_under5-mu_h*R_under5
     dP_smc= r_smc * seasonal_smc * S_under5-gamma_smc*P_smc+r_smc * seasonal_smc * R_under5-mu_h*P_smc+r_smc * seasonal_smc * E_under5
-    # Adults dynamics
-    # Adult.
     dS_adult <- -lambda_2*S_adult + alpha*S_under5 + rho_0*R_adult + gamma_iptp*P_iptp0 - r_iptp*prop_iptp*prop_pregnant*S_adult - mu_h*S_adult
     dE_adult <- lambda_2 * S_adult - omega*E_adult + alpha*E_under5 - r_iptp*prop_iptp*prop_pregnant*E_adult - mu_h*E_adult
     dA_adult <- omega*Pa0*E_adult + alpha*A_under5 + gamma*C_adult - r_iptp*prop_iptp*prop_pregnant*A_adult - mu_h*A_adult - delta*A_adult
@@ -20060,7 +15608,6 @@ model <- function(times, x, parms) {
     dT_adult <- tau*C_adult - r * T_adult - mu_h*T_adult + alpha*T_under5
     dR_adult <- delta*A_adult + r * T_adult-rho_0*R_adult-r_iptp*prop_iptp*prop_pregnant*R_adult-mu_h*R_adult-lambda_2*R_adult+rho_1*R_adult1+ alpha*R_under5+ gamma_iptp*P_iptp1
     dP_iptp0=r_iptp*prop_iptp*prop_pregnant*(S_adult+E_adult+A_adult)-mu_h*P_iptp0-gamma_iptp*P_iptp0
-    # Adult1
     dE_adult1 <- lambda_2*R_adult - omega*E_adult1-r_iptp*prop_iptp*prop_pregnant*E_adult1-mu_h*E_adult1
     dA_adult1 <- omega * Pa1* E_adult1 - delta*A_adult1+gamma*C_adult1-r_iptp*prop_iptp*prop_pregnant*A_adult1-mu_h*A_adult1
     dC_adult1 <- omega * (1 - Pa1)* E_adult1 - tau * C_adult1-gamma*C_adult1-mu_h*C_adult1
@@ -20068,7 +15615,6 @@ model <- function(times, x, parms) {
     dR_adult1 <- delta * A_adult1 + r * T_adult1-lambda_2*R_adult1+rho_2*R_adult2-mu_h*R_adult1-rho_1*R_adult1+ gamma_iptp*P_iptp2-r_iptp*prop_iptp*prop_pregnant*R_adult1
     dP_iptp1=r_iptp*prop_iptp*prop_pregnant*(R_adult+E_adult1+A_adult1)-mu_h*P_iptp1-gamma_iptp*P_iptp1
     
-    # Adult2
     dE_adult2 <- lambda_2*R_adult1-omega*E_adult2-r_iptp*prop_iptp*prop_pregnant*E_adult2-mu_h*E_adult2
     dA_adult2 <- omega * Pa2  * E_adult2 - delta * A_adult2+gamma*C_adult2-r_iptp*prop_iptp*prop_pregnant*A_adult2-mu_h*A_adult2
     dC_adult2 <- omega * (1 - Pa2) * E_adult2 - gamma * C_adult2-tau*C_adult2-mu_h*C_adult2
@@ -20076,7 +15622,6 @@ model <- function(times, x, parms) {
     dR_adult2 <- delta * A_adult2+r*T_adult2-lambda_2*R_adult2+rho_3*R_adult3-mu_h*R_adult2-r_iptp*prop_iptp*prop_pregnant*R_adult2-rho_2*R_adult2+ gamma_iptp*P_iptp3
     dP_iptp2=r_iptp*prop_iptp*prop_pregnant*(R_adult1+E_adult2+A_adult2)-mu_h*P_iptp2-gamma_iptp*P_iptp2
     
-    # Adult3
     dE_adult3 <- lambda_2 * R_adult2+lambda_2*R_adult3 - omega * E_adult3-r_iptp*prop_iptp*prop_pregnant*E_adult3-mu_h*E_adult3
     dA_adult3 <- omega * E_adult3 - delta * A_adult3-r_iptp*prop_iptp*prop_pregnant*A_adult3-mu_h*A_adult3
     dR_adult3 <- delta * A_adult3 - rho_3 * R_adult3-mu_h*R_adult3-r_iptp*prop_iptp*prop_pregnant*R_adult3-lambda_2*R_adult3
@@ -20085,8 +15630,6 @@ model <- function(times, x, parms) {
     dCInc1=lambda_1*S_under5
     dCInc2=lambda_2*(S_adult+R_adult+R_adult1+R_adult2+R_adult3)
     dIncidence<-tau * (C_adult+C_adult1+C_adult2)
-    #dIncidence<-omega * (1 - Pa0) * E_adult+omega * (1 - Pa1)* E_adult1+omega * (1 - Pa2) * E_adult2
-    # Return the rates of change
     list(c(dS_under5, dE_under5, dA_under5, dC_under5, dT_under5, dR_under5,dP_smc,
            dS_adult, dE_adult, dA_adult, dC_adult, dT_adult, dR_adult,dP_iptp0,
            dE_adult1, dA_adult1, dC_adult1, dT_adult1, dR_adult1,dP_iptp1,
@@ -20096,19 +15639,16 @@ model <- function(times, x, parms) {
     
   })
 }
-# Define the starting year
 start_year <- 1991
 
-# Time frame
+# Set the daily solver grid. The output is grouped by year later for comparison with the observations.
 times <- seq(1, 15320, by = 1)  
 
-# Solving the system of equations
+# Solve the model from the initial state using the parameters for this run.
 output <- ode(y = state, times = times, func = model, parms = parameters)
 
-# Convert output to data frame for easy handling
 output_df <- as.data.frame(output)
 
-# Convert time from days to years and add to the start year
 output_df <- output_df %>%
   mutate(year = start_year + (time / 365))
 
@@ -20127,11 +15667,11 @@ df1<-as_tibble(as.data.frame(output_df)) %>%
            E_adult2 + A_adult2 + C_adult2 + T_adult2 + R_adult2 +
            E_adult3 + A_adult3 + R_adult3 +
            P_iptp0+P_iptp1+P_iptp2+P_iptp3,
+         # Take differences of the cumulative counters to get new events per time step. Start the series at zero.
          Inc1 = c(0, diff(CInc1))/P, Inc2 = c(0, diff(CInc2))/P, Inc22=c(0, diff(Incidence))/P) %>% 
   pivot_longer(names_to = "variable", cols = !1)
 
 
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc1")) %>% 
   group_by(variable) %>% 
@@ -20140,7 +15680,6 @@ df1 %>%
   theme_minimal() +
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence",, x=("year"), y =("new infections"))
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc2")) %>% 
   group_by(variable) %>% 
@@ -20149,7 +15688,6 @@ df1 %>%
   theme_minimal() +
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
-# Malaria Incidence
 df1 %>%
   filter(variable %in% c("Inc22")) %>% 
   group_by(variable) %>% 
@@ -20160,7 +15698,6 @@ df1 %>%
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
 
 
-#Population check
 df1 %>% 
   filter(variable %in% c("P")) %>% 
   ggplot()+
@@ -20170,11 +15707,9 @@ df1 %>%
   ylim(0, 120000000)
 
 
-# Agréger les données en années
 output_df_annual <- output_df %>%
   group_by(year = floor(start_year + (time / 365))) %>%
   summarize(across(-time, mean))
-# Tracer les données agrégées
 output_df_annual %>%
   pivot_longer(cols = -year, names_to = "variable", values_to = "value") %>%
   ggplot(aes(x = year, y = value, color = variable)) +
@@ -20194,7 +15729,6 @@ df1_annual<-as_tibble(as.data.frame(output_df_annual)) %>%
   pivot_longer(names_to = "variable", cols = !1)
 
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate1")) %>% 
   group_by(variable) %>% 
@@ -20205,7 +15739,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("Inc22")) %>% 
   group_by(variable) %>% 
@@ -20216,7 +15749,6 @@ df1_annual %>%
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence",, x=("year"), y =("new infections"))
 
-# Malaria Incidence
 df1_annual %>%
   filter(variable %in% c("IncidenceRate2")) %>% 
   group_by(variable) %>% 
@@ -20226,23 +15758,9 @@ df1_annual %>%
   theme_minimal() +
   theme(legend.position = "none") +
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
-#Data fitting
 
-# clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/clinical_data.xlsx", sheet="Atacora")
-# clinical_data_borgou <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/clinical_data.xlsx", sheet="Borgou")
-# clinical_data_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/clinical_data.xlsx", sheet="Alibori")
-# clinical_data_donga <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/clinical_data.xlsx", sheet="Donga")
-# under5_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_whole.xlsx", sheet="Atacora")
-# under5_borgou <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_whole.xlsx", sheet="Borgou")
-# under5_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_whole.xlsx", sheet="Alibori")
-# under5_donga <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_whole.xlsx", sheet="Donga")
-# plot(clinical_data_atacora$Year, clinical_data_atacora$Clinical_cases,type = "o")
-# clinic1<-as.numeric(clinical_data_atacora$Clinical_cases)
-# observed11 <- data.frame(year = 2010:2022, incidence = clinic)
 
-# plot(under5_atacora$Year, under5_atacora$Value,type = "o")
-# clinic1<-as.numeric(under5_atacora$Value)
-# observed1 <- data.frame(year = 2010:2022, incidence = clinic1)
+# Read the observed case data from the Atacora worksheet.
 clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value_1)
 observed<-data.frame(year = 2010:2022, incidence = clinic)
@@ -20255,13 +15773,12 @@ df1_annual %>%
   geom_line(data = observed, aes(x = year, y = clinic, colour = "Observed")) +
   labs(title = "Malaria Incidence in Atacora region", x = "Year", y =("new infections"), colour = "Legend") +
   theme_minimal()
-#Data fitting
 
 clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/clinical_data.xlsx", sheet="Atacora")
 
 clinic<-as.integer(as.numeric(clinical_data_atacora$Clinical_cases))
 
-# Loss function to minimize the difference between observed and model-predicted cases for patch 1
+# Solve the model with the trial parameters and compare the simulated incidence with the observed series.
 L1_patch1 <- function(fit_parms_patch1, times, Inc2, initial_conditions, fixed_parms_patch1) {
   parms <- c(fit_parms_patch1, fixed_parms_patch1)
   out <- ode(y = state, times = times, func = model, parms = parms)
@@ -20276,37 +15793,23 @@ L1_patch1 <- function(fit_parms_patch1, times, Inc2, initial_conditions, fixed_p
            Inc1 = c(0, diff(CInc1)), Inc2 = c(0, diff(CInc2)))
   simulated  <- simulated %>% filter(year >= 2010 & year <= 2022)
   odeI_patch1 <- simulated$Inc2
-  # res <- (Inc2 - odeI_patch1)
+  # Use the modelled counts as the Poisson means for the observed clinical counts.
   l1<- dpois(clinic, lambda = odeI_patch1, log = TRUE)
- # l1<- dnbinom(clinic,size= 2,  mu = odeI_patch1, log = TRUE)
   print(list(odeI_patch1 = odeI_patch1, res = res, l1 = l1))
   return(-sum(l1))
 }
 
-# lower<- c(2.000000e-01, 3.333333e-01,0.65, 1.000000e-02, 0.026900)
-# upper<- c(2.000000e-01, 3.333333e-01, 7.000000e-01, 1.000000e-02, 2.720000e-02)
 
 
 lower<- c(2.000000e-01, 3.333333e-01,0.65, 1.000000e-02, 0.026900)
 upper<- c(3.000000e-01, 4.333333e-01, 8.000000e-01, 1.500000e-02, 2.750000e-02)
 
-# Define which parameters to fit and which to keep fixed for patch 1
 fit_parms_patch1 <- parameters[31:35] # Only adjust specific parameters for patch 1
 fixed_parms_patch1 <- parameters[1:30] # Keep the remaining parameters fixed
 
 
-# # Perform optimization for patch 1
-# optim_result_patch1 <- optim(
-#   set.seed(123),
-#   par = fit_parms_patch1,
-#   fn = L1_patch1,
-#   times = times,
-#   Inc2 = clinic,
-#   initial_conditions = state,
-#   fixed_parms = fixed_parms_patch1,
-#   method = "Nelder-Mead"
-# )
 
+# Search for fitted parameter values while holding the fixed parameters at their specified values.
 optim_result_patch1 <- optim(
   par = fit_parms_patch1,
   fn = L1_patch1,
@@ -20319,15 +15822,12 @@ optim_result_patch1 <- optim(
   fixed_parms = fixed_parms_patch1
 )
 
-# Extract optimized parameters for patch 1
 optimized_fit_parms_patch1 <- optim_result_patch1$par
 
-# Combine optimized fitted parameters with the fixed ones
+# Put the fitted and fixed values back into one vector for the next model run.
 optimized_parms_patch1 <- c(optimized_fit_parms_patch1, fixed_parms_patch1)
-# Print the optimized parameters for patch 1
 print(optimized_parms_patch1)
 
-# Check the loss value with optimized parameters for patch 1
 loss_value_patch1 <- L1_patch1(
   fit_parms = optimized_fit_parms_patch1, 
   times = times, 
@@ -20337,8 +15837,6 @@ loss_value_patch1 <- L1_patch1(
 )
 print(loss_value_patch1)
 
-# Solve the ODEs for patch 1 using the optimized parameters
-#output_patch1 <- ode(y = state, times = times, func = model, parms = optimized_parms_patch1)
 
 output_patch1 <- ode(y = state, times = times, func = model, parms = parameters, method = "lsoda", atol = 1e-6, rtol = 1e-6)
 
