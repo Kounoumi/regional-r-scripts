@@ -10,9 +10,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_donga <- read_excel("itn_donga.xlsx")
-tau_donga <- read_excel("tau_donga.xlsx")
-rho_donga <- read_excel("rho_donga.xlsx")
+itn_donga <- read_excel("data/itn_donga.xlsx")
+tau_donga <- read_excel("data/tau_donga.xlsx")
+rho_donga <- read_excel("data/rho_donga.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -100,7 +100,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_donga <- read_excel("irs_donga.xlsx")
+irs_donga <- read_excel("data/irs_donga.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -396,7 +396,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_donga<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_donga.xlsx")
+prevalence_donga<- read_excel("data/prevalence_donga.xlsx")
 clinic1<-as.numeric(prevalence_donga$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -404,7 +404,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_donga <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Donga")
+clinical_data_donga <- read_excel("data/incidence_calculee.xlsx", sheet="Donga")
 clinic<-as.numeric(clinical_data_donga$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -728,9 +728,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_donga <- read_excel("itn_donga.xlsx")
-tau_donga <- read_excel("tau_donga.xlsx")
-rho_donga <- read_excel("rho_donga.xlsx")
+itn_donga <- read_excel("data/itn_donga.xlsx")
+tau_donga <- read_excel("data/tau_donga.xlsx")
+rho_donga <- read_excel("data/rho_donga.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -818,7 +818,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_donga <- read_excel("irs_donga.xlsx")
+irs_donga <- read_excel("data/irs_donga.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -1114,7 +1114,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_donga<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_donga.xlsx")
+prevalence_donga<- read_excel("data/prevalence_donga.xlsx")
 clinic1<-as.numeric(prevalence_donga$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -1122,7 +1122,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_donga <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Donga")
+clinical_data_donga <- read_excel("data/incidence_calculee.xlsx", sheet="Donga")
 clinic<-as.numeric(clinical_data_donga$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -1446,9 +1446,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_donga <- read_excel("itn_donga.xlsx")
-tau_donga <- read_excel("tau_donga.xlsx")
-rho_donga <- read_excel("rho_donga.xlsx")
+itn_donga <- read_excel("data/itn_donga.xlsx")
+tau_donga <- read_excel("data/tau_donga.xlsx")
+rho_donga <- read_excel("data/rho_donga.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -1536,7 +1536,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_donga <- read_excel("irs_donga.xlsx")
+irs_donga <- read_excel("data/irs_donga.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -1832,7 +1832,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_donga<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_donga.xlsx")
+prevalence_donga<- read_excel("data/prevalence_donga.xlsx")
 clinic1<-as.numeric(prevalence_donga$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -1840,7 +1840,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_donga <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Donga")
+clinical_data_donga <- read_excel("data/incidence_calculee.xlsx", sheet="Donga")
 clinic<-as.numeric(clinical_data_donga$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -2164,9 +2164,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_donga <- read_excel("itn_donga.xlsx")
-tau_donga <- read_excel("tau_donga.xlsx")
-rho_donga <- read_excel("rho_donga.xlsx")
+itn_donga <- read_excel("data/itn_donga.xlsx")
+tau_donga <- read_excel("data/tau_donga.xlsx")
+rho_donga <- read_excel("data/rho_donga.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -2253,7 +2253,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_donga <- read_excel("irs_donga.xlsx")
+irs_donga <- read_excel("data/irs_donga.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -2549,7 +2549,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_donga<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_donga.xlsx")
+prevalence_donga<- read_excel("data/prevalence_donga.xlsx")
 clinic1<-as.numeric(prevalence_donga$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -2557,7 +2557,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_donga <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Donga")
+clinical_data_donga <- read_excel("data/incidence_calculee.xlsx", sheet="Donga")
 clinic<-as.numeric(clinical_data_donga$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -2881,9 +2881,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_donga <- read_excel("itn_donga.xlsx")
-tau_donga <- read_excel("tau_donga.xlsx")
-rho_donga <- read_excel("rho_donga.xlsx")
+itn_donga <- read_excel("data/itn_donga.xlsx")
+tau_donga <- read_excel("data/tau_donga.xlsx")
+rho_donga <- read_excel("data/rho_donga.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -2971,7 +2971,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_donga <- read_excel("irs_donga.xlsx")
+irs_donga <- read_excel("data/irs_donga.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -3267,7 +3267,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_donga <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/prevalence_donga.xlsx")
+prevalence_donga <- read_excel("data/prevalence_donga.xlsx")
 clinic1<-as.numeric(prevalence_donga$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -3275,7 +3275,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_donga <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", 
+clinical_data_donga <- read_excel("data/incidence_calculee.xlsx", 
                                   sheet = "Donga")
 clinic<-as.numeric(clinical_data_donga$Value)
 clinic_2010_2018 <- clinic[1:9]
@@ -4518,9 +4518,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_donga <- read_excel("itn_donga.xlsx")
-tau_donga <- read_excel("tau_donga.xlsx")
-rho_donga <- read_excel("rho_donga.xlsx")
+itn_donga <- read_excel("data/itn_donga.xlsx")
+tau_donga <- read_excel("data/tau_donga.xlsx")
+rho_donga <- read_excel("data/rho_donga.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -4607,7 +4607,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_donga <- read_excel("irs_donga.xlsx")
+irs_donga <- read_excel("data/irs_donga.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -4903,7 +4903,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_donga <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/prevalence_donga.xlsx")
+prevalence_donga <- read_excel("data/prevalence_donga.xlsx")
 clinic1<-as.numeric(prevalence_donga$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -4911,7 +4911,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_donga <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", 
+clinical_data_donga <- read_excel("data/incidence_calculee.xlsx", 
                                   sheet = "Donga")
 clinic<-as.numeric(clinical_data_donga$Value)
 clinic_2010_2018 <- clinic[1:9]

@@ -10,10 +10,10 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the Atacora net coverage input. The other intervention inputs are read where they are used.
-itn_atacora <- read_excel("itn-atacora.xlsx")
-tau_atacora <- read_excel("tau_atacora.xlsx")
-rho_atacora <- read_excel("rho_atacora.xlsx")
-itn1_atacora <- read_excel("itn1_atacora.xlsx")
+itn_atacora <- read_excel("data/itn-atacora.xlsx")
+tau_atacora <- read_excel("data/tau_atacora.xlsx")
+rho_atacora <- read_excel("data/rho_atacora.xlsx")
+itn1_atacora <- read_excel("data/itn1_atacora.xlsx")
 
 # Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
@@ -104,7 +104,7 @@ smc_season <- function(times) {
   }
 }
 # Read the indoor residual spraying coverage for Atacora.
-irs_atacora <- read_excel("irs_atacora.xlsx")
+irs_atacora <- read_excel("data/irs_atacora.xlsx")
 # Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -394,7 +394,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series used in the comparison plots.
-prevalence_atacora<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
+prevalence_atacora<- read_excel("data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -402,7 +402,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed case data from the Atacora worksheet.
-clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
+clinical_data_atacora <- read_excel("data/incidence_calculee.xlsx", sheet="Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -725,10 +725,10 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the Atacora net coverage input. The other intervention inputs are read where they are used.
-itn_atacora <- read_excel("itn-atacora.xlsx")
-tau_atacora <- read_excel("tau_atacora.xlsx")
-rho_atacora <- read_excel("rho_atacora.xlsx")
-itn1_atacora <- read_excel("itn1_atacora.xlsx")
+itn_atacora <- read_excel("data/itn-atacora.xlsx")
+tau_atacora <- read_excel("data/tau_atacora.xlsx")
+rho_atacora <- read_excel("data/rho_atacora.xlsx")
+itn1_atacora <- read_excel("data/itn1_atacora.xlsx")
 
 # Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
@@ -819,7 +819,7 @@ smc_season <- function(times) {
   }
 }
 # Read the indoor residual spraying coverage for Atacora.
-irs_atacora <- read_excel("irs_atacora.xlsx")
+irs_atacora <- read_excel("data/irs_atacora.xlsx")
 # Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -1109,7 +1109,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series used in the comparison plots.
-prevalence_atacora<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
+prevalence_atacora<- read_excel("data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -1117,7 +1117,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed case data from the Atacora worksheet.
-clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
+clinical_data_atacora <- read_excel("data/incidence_calculee.xlsx", sheet="Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -1440,10 +1440,10 @@ ggplot(merged_data, aes(x = year)) +
   library(tidyverse)
   library(readxl)
   # Read the Atacora net coverage input. The other intervention inputs are read where they are used.
-  itn_atacora <- read_excel("itn-atacora.xlsx")
-  tau_atacora <- read_excel("tau_atacora.xlsx")
-  rho_atacora <- read_excel("rho_atacora.xlsx")
-  itn1_atacora <- read_excel("itn1_atacora.xlsx")
+  itn_atacora <- read_excel("data/itn-atacora.xlsx")
+  tau_atacora <- read_excel("data/tau_atacora.xlsx")
+  rho_atacora <- read_excel("data/rho_atacora.xlsx")
+  itn1_atacora <- read_excel("data/itn1_atacora.xlsx")
   
   # Set the parameter values for this run. The scenario functions below use their own parameter vectors.
   parameters <- c(
@@ -1517,7 +1517,7 @@ ggplot(merged_data, aes(x = year)) +
     }
   }
   # Read the indoor residual spraying coverage for Atacora.
-  irs_atacora <- read_excel("irs_atacora.xlsx")
+  irs_atacora <- read_excel("data/irs_atacora.xlsx")
   # Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
   model <- function(times, x, parms) {
     with(as.list(c(x, parms)), {
@@ -1787,7 +1787,7 @@ atacora_plots[[46L]] <- {
 }
   
   # Read the observed prevalence series used in the comparison plots.
-  prevalence_atacora<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
+  prevalence_atacora<- read_excel("data/prevalence_atacora.xlsx")
   clinic1<-as.numeric(prevalence_atacora$Value)
   clinic1_2010_2018 <- clinic1[1:9]
   clinic1_2019_2022<-clinic1[10:13]
@@ -1795,7 +1795,7 @@ atacora_plots[[46L]] <- {
   observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
   
   # Read the observed case data from the Atacora worksheet.
-  clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
+  clinical_data_atacora <- read_excel("data/incidence_calculee.xlsx", sheet="Atacora")
   clinic<-as.numeric(clinical_data_atacora$Value)
   clinic_2010_2018 <- clinic[1:9]
   clinic_2019_2022<-clinic[10:13]
@@ -2081,10 +2081,10 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the Atacora net coverage input. The other intervention inputs are read where they are used.
-itn_atacora <- read_excel("itn-atacora.xlsx")
-tau_atacora <- read_excel("tau_atacora.xlsx")
-rho_atacora <- read_excel("rho_atacora.xlsx")
-itn1_atacora <- read_excel("itn1_atacora.xlsx")
+itn_atacora <- read_excel("data/itn-atacora.xlsx")
+tau_atacora <- read_excel("data/tau_atacora.xlsx")
+rho_atacora <- read_excel("data/rho_atacora.xlsx")
+itn1_atacora <- read_excel("data/itn1_atacora.xlsx")
 
 # Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
@@ -2175,7 +2175,7 @@ smc_season <- function(times) {
   }
 }
 # Read the indoor residual spraying coverage for Atacora.
-irs_atacora <- read_excel("irs_atacora.xlsx")
+irs_atacora <- read_excel("data/irs_atacora.xlsx")
 # Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -2465,7 +2465,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series used in the comparison plots.
-prevalence_atacora<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
+prevalence_atacora<- read_excel("data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -2473,7 +2473,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed case data from the Atacora worksheet.
-clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
+clinical_data_atacora <- read_excel("data/incidence_calculee.xlsx", sheet="Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -2796,10 +2796,10 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the Atacora net coverage input. The other intervention inputs are read where they are used.
-itn_atacora <- read_excel("itn-atacora.xlsx")
-tau_atacora <- read_excel("tau_atacora.xlsx")
-rho_atacora <- read_excel("rho_atacora.xlsx")
-itn1_atacora <- read_excel("itn1_atacora.xlsx")
+itn_atacora <- read_excel("data/itn-atacora.xlsx")
+tau_atacora <- read_excel("data/tau_atacora.xlsx")
+rho_atacora <- read_excel("data/rho_atacora.xlsx")
+itn1_atacora <- read_excel("data/itn1_atacora.xlsx")
 
 # Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
@@ -2889,7 +2889,7 @@ smc_season <- function(times) {
   }
 }
 # Read the indoor residual spraying coverage for Atacora.
-irs_atacora <- read_excel("irs_atacora.xlsx")
+irs_atacora <- read_excel("data/irs_atacora.xlsx")
 # Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -3179,7 +3179,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series used in the comparison plots.
-prevalence_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
+prevalence_atacora <- read_excel("data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -3187,7 +3187,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed case data from the Atacora worksheet.
-clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", 
+clinical_data_atacora <- read_excel("data/incidence_calculee.xlsx", 
                                     sheet = "Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
 clinic_2010_2018 <- clinic[1:9]
@@ -4864,10 +4864,10 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the Atacora net coverage input. The other intervention inputs are read where they are used.
-itn_atacora <- read_excel("itn-atacora.xlsx")
-tau_atacora <- read_excel("tau_atacora.xlsx")
-rho_atacora <- read_excel("rho_atacora.xlsx")
-itn1_atacora <- read_excel("itn1_atacora.xlsx")
+itn_atacora <- read_excel("data/itn-atacora.xlsx")
+tau_atacora <- read_excel("data/tau_atacora.xlsx")
+rho_atacora <- read_excel("data/rho_atacora.xlsx")
+itn1_atacora <- read_excel("data/itn1_atacora.xlsx")
 
 # Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
@@ -4957,7 +4957,7 @@ smc_season <- function(times) {
   }
 }
 # Read the indoor residual spraying coverage for Atacora.
-irs_atacora <- read_excel("irs_atacora.xlsx")
+irs_atacora <- read_excel("data/irs_atacora.xlsx")
 # Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -5247,7 +5247,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series used in the comparison plots.
-prevalence_atacora<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
+prevalence_atacora<- read_excel("data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -5255,7 +5255,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed case data from the Atacora worksheet.
-clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
+clinical_data_atacora <- read_excel("data/incidence_calculee.xlsx", sheet="Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -5578,10 +5578,10 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the Atacora net coverage input. The other intervention inputs are read where they are used.
-itn_atacora <- read_excel("itn-atacora.xlsx")
-tau_atacora <- read_excel("tau_atacora.xlsx")
-rho_atacora <- read_excel("rho_atacora.xlsx")
-itn1_atacora <- read_excel("itn1_atacora.xlsx")
+itn_atacora <- read_excel("data/itn-atacora.xlsx")
+tau_atacora <- read_excel("data/tau_atacora.xlsx")
+rho_atacora <- read_excel("data/rho_atacora.xlsx")
+itn1_atacora <- read_excel("data/itn1_atacora.xlsx")
 
 # Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
@@ -5671,7 +5671,7 @@ smc_season <- function(times) {
   }
 }
 # Read the indoor residual spraying coverage for Atacora.
-irs_atacora <- read_excel("irs_atacora.xlsx")
+irs_atacora <- read_excel("data/irs_atacora.xlsx")
 # Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -5961,7 +5961,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series used in the comparison plots.
-prevalence_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/prevalence_atacora.xlsx")
+prevalence_atacora <- read_excel("data/prevalence_atacora.xlsx")
 clinic1<-as.numeric(prevalence_atacora$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -5969,7 +5969,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed case data from the Atacora worksheet.
-clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", 
+clinical_data_atacora <- read_excel("data/incidence_calculee.xlsx", 
                                     sheet = "Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value)
 clinic_2010_2018 <- clinic[1:9]
@@ -7893,7 +7893,7 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the Atacora net coverage input. The other intervention inputs are read where they are used.
-itn_atacora <- read_excel("itn-atacora.xlsx")
+itn_atacora <- read_excel("data/itn-atacora.xlsx")
 # Set the parameter values for this run. The scenario functions below use their own parameter vectors.
 parameters <- c(
   mu_h=2.289863e-05,
@@ -7959,7 +7959,7 @@ smc_season <- function(time) {
   }
 }
 # Read the indoor residual spraying coverage for Atacora.
-irs_atacora <- read_excel("irs_atacora.xlsx")
+irs_atacora <- read_excel("data/irs_atacora.xlsx")
 # Calculate the rates of change for the age-specific human compartments, mosquito compartments, and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -8182,7 +8182,7 @@ df1_annual %>%
 
 
 # Read the observed case data from the Atacora worksheet.
-clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Atacora")
+clinical_data_atacora <- read_excel("data/incidence_calculee.xlsx", sheet="Atacora")
 clinic<-as.numeric(clinical_data_atacora$Value_1)
 observed<-data.frame(year = 2010:2022, incidence = clinic)
 atacora_plots[[143L]] <- {
@@ -8197,7 +8197,7 @@ df1_annual %>%
   theme_minimal()
 }
 
-clinical_data_atacora <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/clinical_data.xlsx", sheet="Atacora")
+clinical_data_atacora <- read_excel("data/clinical_data.xlsx", sheet="Atacora")
 
 clinic<-as.integer(as.numeric(clinical_data_atacora$Clinical_cases))
 

@@ -10,9 +10,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_alibori <- read_excel("itn_alibori.xlsx")
-tau_alibori <- read_excel("tau_alibori.xlsx")
-rho_alibori <- read_excel("rho_alibori.xlsx")
+itn_alibori <- read_excel("data/itn_alibori.xlsx")
+tau_alibori <- read_excel("data/tau_alibori.xlsx")
+rho_alibori <- read_excel("data/rho_alibori.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -98,7 +98,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_alibori <- read_excel("irs_alibori.xlsx")
+irs_alibori <- read_excel("data/irs_alibori.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -394,7 +394,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_alibori<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_alibori.xlsx")
+prevalence_alibori<- read_excel("data/prevalence_alibori.xlsx")
 clinic1<-as.numeric(prevalence_alibori$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -402,7 +402,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Alibori")
+clinical_data_alibori <- read_excel("data/incidence_calculee.xlsx", sheet="Alibori")
 clinic<-as.numeric(clinical_data_alibori$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -726,9 +726,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_alibori <- read_excel("itn_alibori.xlsx")
-tau_alibori <- read_excel("tau_alibori.xlsx")
-rho_alibori <- read_excel("rho_alibori.xlsx")
+itn_alibori <- read_excel("data/itn_alibori.xlsx")
+tau_alibori <- read_excel("data/tau_alibori.xlsx")
+rho_alibori <- read_excel("data/rho_alibori.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -814,7 +814,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_alibori <- read_excel("irs_alibori.xlsx")
+irs_alibori <- read_excel("data/irs_alibori.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -1110,7 +1110,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_alibori<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_alibori.xlsx")
+prevalence_alibori<- read_excel("data/prevalence_alibori.xlsx")
 clinic1<-as.numeric(prevalence_alibori$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -1118,7 +1118,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Alibori")
+clinical_data_alibori <- read_excel("data/incidence_calculee.xlsx", sheet="Alibori")
 clinic<-as.numeric(clinical_data_alibori$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -1442,9 +1442,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_alibori <- read_excel("itn_alibori.xlsx")
-tau_alibori <- read_excel("tau_alibori.xlsx")
-rho_alibori <- read_excel("rho_alibori.xlsx")
+itn_alibori <- read_excel("data/itn_alibori.xlsx")
+tau_alibori <- read_excel("data/tau_alibori.xlsx")
+rho_alibori <- read_excel("data/rho_alibori.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -1529,7 +1529,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_alibori <- read_excel("irs_alibori.xlsx")
+irs_alibori <- read_excel("data/irs_alibori.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -1827,7 +1827,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_alibori<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_alibori.xlsx")
+prevalence_alibori<- read_excel("data/prevalence_alibori.xlsx")
 clinic1<-as.numeric(prevalence_alibori$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -1835,7 +1835,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Alibori")
+clinical_data_alibori <- read_excel("data/incidence_calculee.xlsx", sheet="Alibori")
 clinic<-as.numeric(clinical_data_alibori$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -2159,9 +2159,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_alibori <- read_excel("itn_alibori.xlsx")
-tau_alibori <- read_excel("tau_alibori.xlsx")
-rho_alibori <- read_excel("rho_alibori.xlsx")
+itn_alibori <- read_excel("data/itn_alibori.xlsx")
+tau_alibori <- read_excel("data/tau_alibori.xlsx")
+rho_alibori <- read_excel("data/rho_alibori.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -2246,7 +2246,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_alibori <- read_excel("irs_alibori.xlsx")
+irs_alibori <- read_excel("data/irs_alibori.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -2544,7 +2544,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/prevalence_alibori.xlsx")
+prevalence_alibori <- read_excel("data/prevalence_alibori.xlsx")
 clinic1<-as.numeric(prevalence_alibori$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -2552,7 +2552,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_alibori <-read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", 
+clinical_data_alibori <-read_excel("data/incidence_calculee.xlsx", 
                                    sheet = "Alibori")
 clinic<-as.numeric(clinical_data_alibori$Value)
 clinic_2010_2018 <- clinic[1:9]
@@ -4937,9 +4937,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_alibori <- read_excel("itn_alibori.xlsx")
-tau_alibori <- read_excel("tau_alibori.xlsx")
-rho_alibori <- read_excel("rho_alibori.xlsx")
+itn_alibori <- read_excel("data/itn_alibori.xlsx")
+tau_alibori <- read_excel("data/tau_alibori.xlsx")
+rho_alibori <- read_excel("data/rho_alibori.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -5024,7 +5024,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_alibori <- read_excel("irs_alibori.xlsx")
+irs_alibori <- read_excel("data/irs_alibori.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -5322,7 +5322,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_alibori<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_alibori.xlsx")
+prevalence_alibori<- read_excel("data/prevalence_alibori.xlsx")
 clinic1<-as.numeric(prevalence_alibori$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -5330,7 +5330,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Alibori")
+clinical_data_alibori <- read_excel("data/incidence_calculee.xlsx", sheet="Alibori")
 clinic<-as.numeric(clinical_data_alibori$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -5654,9 +5654,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_alibori <- read_excel("itn_alibori.xlsx")
-tau_alibori <- read_excel("tau_alibori.xlsx")
-rho_alibori <- read_excel("rho_alibori.xlsx")
+itn_alibori <- read_excel("data/itn_alibori.xlsx")
+tau_alibori <- read_excel("data/tau_alibori.xlsx")
+rho_alibori <- read_excel("data/rho_alibori.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -5741,7 +5741,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_alibori <- read_excel("irs_alibori.xlsx")
+irs_alibori <- read_excel("data/irs_alibori.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -6039,7 +6039,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/prevalence_alibori.xlsx")
+prevalence_alibori <- read_excel("data/prevalence_alibori.xlsx")
 clinic1<-as.numeric(prevalence_alibori$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -6047,7 +6047,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_alibori <-read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", 
+clinical_data_alibori <-read_excel("data/incidence_calculee.xlsx", 
                                                           sheet = "Alibori")
 clinic<-as.numeric(clinical_data_alibori$Value)
 clinic_2010_2018 <- clinic[1:9]
@@ -6372,9 +6372,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_alibori <- read_excel("itn_alibori.xlsx")
-tau_alibori <- read_excel("tau_alibori.xlsx")
-rho_alibori <- read_excel("rho_alibori.xlsx")
+itn_alibori <- read_excel("data/itn_alibori.xlsx")
+tau_alibori <- read_excel("data/tau_alibori.xlsx")
+rho_alibori <- read_excel("data/rho_alibori.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -6459,7 +6459,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_alibori <- read_excel("irs_alibori.xlsx")
+irs_alibori <- read_excel("data/irs_alibori.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -6757,7 +6757,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_alibori<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_alibori.xlsx")
+prevalence_alibori<- read_excel("data/prevalence_alibori.xlsx")
 clinic1<-as.numeric(prevalence_alibori$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -6765,7 +6765,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Alibori")
+clinical_data_alibori <- read_excel("data/incidence_calculee.xlsx", sheet="Alibori")
 clinic<-as.numeric(clinical_data_alibori$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -7089,9 +7089,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_alibori <- read_excel("itn_alibori.xlsx")
-tau_alibori <- read_excel("tau_alibori.xlsx")
-rho_alibori <- read_excel("rho_alibori.xlsx")
+itn_alibori <- read_excel("data/itn_alibori.xlsx")
+tau_alibori <- read_excel("data/tau_alibori.xlsx")
+rho_alibori <- read_excel("data/rho_alibori.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -7176,7 +7176,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_alibori <- read_excel("irs_alibori.xlsx")
+irs_alibori <- read_excel("data/irs_alibori.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -7474,7 +7474,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/prevalence_alibori.xlsx")
+prevalence_alibori <- read_excel("data/prevalence_alibori.xlsx")
 clinic1<-as.numeric(prevalence_alibori$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -7482,7 +7482,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_alibori <-read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/KOUNOUMI_SARA_MEDEKON_DESKTOP/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", 
+clinical_data_alibori <-read_excel("data/incidence_calculee.xlsx", 
                                    sheet = "Alibori")
 clinic<-as.numeric(clinical_data_alibori$Value)
 clinic_2010_2018 <- clinic[1:9]
@@ -9393,9 +9393,9 @@ library(readxl)
 library(tidyverse)
 library(readxl)
 # Read the net coverage input for this region.
-itn_alibori <- read_excel("itn_alibori.xlsx")
-tau_alibori <- read_excel("tau_alibori.xlsx")
-rho_alibori <- read_excel("rho_alibori.xlsx")
+itn_alibori <- read_excel("data/itn_alibori.xlsx")
+tau_alibori <- read_excel("data/tau_alibori.xlsx")
+rho_alibori <- read_excel("data/rho_alibori.xlsx")
 
 # Set the parameters for the reference simulation.
 parameters <- c(
@@ -9480,7 +9480,7 @@ smc_season <- function(time) {
     return(0)  # No SMC outside July to October
   }
 }
-irs_alibori <- read_excel("irs_alibori.xlsx")
+irs_alibori <- read_excel("data/irs_alibori.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -9778,7 +9778,7 @@ df1_annual %>%
 }
 
 # Read the observed prevalence series for comparison with the simulation.
-prevalence_alibori<- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/prevalence_alibori.xlsx")
+prevalence_alibori<- read_excel("data/prevalence_alibori.xlsx")
 clinic1<-as.numeric(prevalence_alibori$Value)
 clinic1_2010_2018 <- clinic1[1:9]
 clinic1_2019_2022<-clinic1[10:13]
@@ -9786,7 +9786,7 @@ observed1<-data.frame(year = 2010:2018, prevalence = clinic1_2010_2018)
 observed2<-data.frame(year = 2019:2022, prevalence = clinic1_2019_2022)
 
 # Read the observed clinical case data for this region.
-clinical_data_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/incidence_calculee.xlsx", sheet="Alibori")
+clinical_data_alibori <- read_excel("data/incidence_calculee.xlsx", sheet="Alibori")
 clinic<-as.numeric(clinical_data_alibori$Value)
 clinic_2010_2018 <- clinic[1:9]
 clinic_2019_2022<-clinic[10:13]
@@ -10445,9 +10445,9 @@ smc_season <- function(time) {
   }
 }
 # Read the net coverage input for this region.
-itn_alibori <- read_excel("itn-atacora.xlsx")
+itn_alibori <- read_excel("data/itn-atacora.xlsx")
 
-irs_alibori <- read_excel("irs_alibori.xlsx")
+irs_alibori <- read_excel("data/irs_alibori.xlsx")
 # Calculate the rates of change for the model compartments and cumulative outcomes.
 model <- function(times, x, parms) {
   with(as.list(c(x, parms)), {
@@ -10642,7 +10642,7 @@ df1_annual %>%
   labs(title = "Malaria Incidence", x=("year"), y =("new infections"))
 }
 # Read the observed clinical case data for this region.
-clinical_data_alibori <- read_excel("C:/Users/MDKKOU001/OneDrive - University of Cape Town/Desktop/Data/Data-metapopulation/MAP_data/clinical_data.xlsx", sheet="Alibori")
+clinical_data_alibori <- read_excel("data/clinical_data.xlsx", sheet="Alibori")
 
 clinic<-as.integer(as.numeric(clinical_data_alibori$Clinical_cases))
 
